@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيستم المحل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --ink:#1b2430; --mut:#6b7686; --pri:#1f3a5f; --acc:#0f8b8d; --ok:#2e9e5b; --bad:#d64545; --warn:#f2a93b; --line:#e3e8ef; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:'Cairo', Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:16px; }
+  header { background:var(--pri); color:#fff; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  header b { font-size:18px; display:flex; align-items:center; gap:8px; } header small { opacity:.9; font-size:13px; }
+  .logo { width:30px; height:30px; border-radius:8px; object-fit:cover; background:#fff; }
+  #alertbar { background:var(--bad); color:#fff; padding:9px 14px; font-size:14px; cursor:pointer; position:sticky; top:56px; z-index:4; }
+  main { padding:12px; max-width:680px; margin:0 auto; padding-bottom:100px; }
+  .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.05); }
+  h2 { margin:0 0 10px; font-size:18px; color:var(--pri); }
+  label { display:block; font-size:13px; color:var(--mut); margin:8px 0 4px; }
+  input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid var(--line); border-radius:12px; background:#fff; font-family:inherit; transition:border-color .15s, box-shadow .15s; }
+  input:focus, select:focus { outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(15,139,141,.15); }
+  button { font-family:inherit; font-size:16px; border:0; border-radius:12px; padding:12px 14px; cursor:pointer; background:var(--acc); color:#fff; font-weight:600; transition:transform .08s, opacity .15s; }
+  button:active { transform:scale(.97); }
+  button.sec { background:#e8f0f2; color:var(--pri); } button.bad { background:#fdeceb; color:var(--bad); } button.ok { background:var(--ok); }
+  button.big { width:100%; padding:14px; font-size:17px; } button:disabled { opacity:.45; } button.sm { padding:9px 13px; font-size:14px; min-height:40px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .menu button { padding:16px 8px; font-size:15px; background:#fff; color:var(--pri); box-shadow:0 1px 2px rgba(16,24,40,.08), 0 3px 8px rgba(16,24,40,.06); border-radius:16px; min-height:74px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+  .chip { background:#e8f0f2; color:var(--pri); padding:9px 14px; border-radius:20px; font-size:15px; cursor:pointer; font-weight:600; }
+  .chip.off { background:#f0f0f0; color:#aaa; text-decoration:line-through; } .chip.on { background:var(--pri); color:#fff; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; } .row > div:first-child { flex:1; min-width:0; }
+  .mut { color:var(--mut); font-size:13px; } .tot { font-size:21px; font-weight:700; color:var(--pri); } .badtxt { color:var(--bad); font-weight:700; } .oktxt { color:var(--ok); }
+  .msg { padding:10px 12px; border-radius:12px; margin:8px 0; font-size:15px; } .msg.err { background:#fdeceb; color:var(--bad); } .msg.ok { background:#e6f4ea; color:var(--ok); } .msg.warn { background:#fff4e0; color:#8a5a00; }
+  .qty { display:flex; align-items:center; gap:8px; } .qty button { padding:6px 12px; min-width:46px; min-height:44px; font-size:19px; } .qty span { min-width:22px; text-align:center; font-weight:700; }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.5); display:flex; align-items:flex-end; z-index:20; }
+  .sheet { background:#fff; width:100%; max-height:86vh; overflow:auto; border-radius:20px 20px 0 0; padding:16px; animation:up .22s ease-out; }
+  @keyframes up { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
+  #saleToast { position:fixed; right:12px; left:12px; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:7; } #saleToast .msg { box-shadow:0 4px 14px rgba(0,0,0,.2); font-weight:600; display:flex; justify-content:space-between; gap:10px; align-items:flex-start; } #saleToast .msg button { background:transparent; border:0; font-size:18px; color:inherit; padding:0 4px; }
+  .bar { position:fixed; bottom:0; right:0; left:0; background:#fff; padding:10px 12px; box-shadow:0 -2px 10px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:space-between; gap:10px; z-index:6; }
+  .nav { position:fixed; bottom:0; right:0; left:0; background:#fff; display:flex; box-shadow:0 -2px 10px rgba(0,0,0,.1); z-index:6; padding-bottom:env(safe-area-inset-bottom); }
+  .nav button { flex:1; background:transparent; color:var(--mut); border-radius:0; padding:8px 4px 6px; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .nav button span { font-size:20px; } .nav button.on { color:var(--pri); box-shadow:inset 0 3px 0 var(--acc); }
+  .kpi { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); } .kpi b { color:var(--pri); }
+  .res { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .thumb { width:46px; height:46px; border-radius:10px; object-fit:cover; background:#eef1f6; flex:none; }
+  .check { width:64px; height:64px; border-radius:50%; background:var(--ok); color:#fff; font-size:36px; line-height:64px; margin:4px auto 10px; animation:pop .35s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { transform:scale(.2); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .center { text-align:center; } .hide { display:none !important; }
+  details summary { cursor:pointer; padding:4px 0; }
+  #printArea { display:none; }
+  #netbar { position:fixed; top:0; right:0; left:0; height:3px; z-index:30; pointer-events:none; }
+  #netbar i { display:block; height:100%; width:0; background:var(--acc); transition:width .25s; }
+  #netbar.on i { width:100%; background:linear-gradient(90deg,var(--acc),var(--pri),var(--acc)); background-size:200% 100%; animation:slide 1s linear infinite; }
+  @keyframes slide { from { background-position:0 0; } to { background-position:200% 0; } }
+  #offbar { background:#8a5a00; color:#fff; padding:9px 14px; font-size:14px; text-align:center; position:sticky; top:0; z-index:25; }
+  .qtynum { min-width:34px; text-align:center; font-weight:700; font-size:17px; cursor:pointer; padding:6px 0; border-radius:8px; }
+  .qtynum:active { background:#eef1f6; }
+  .rcpt { font-family:'Cairo', Tahoma, Arial, sans-serif; color:#000; direction:rtl; }
+  .rcpt.r80 { width:72mm; font-size:11.5px; } .rcpt.a4 { width:190mm; font-size:14px; }
+  .rcpt h3 { margin:0; text-align:center; font-size:16px; } .rcpt .c { text-align:center; } .rcpt hr { border:0; border-top:1px dashed #000; margin:6px 0; }
+  .rcpt { line-height:1.35; } .rcpt table { width:100%; border-collapse:collapse; table-layout:fixed; } .rcpt td { padding:1px 0; vertical-align:top; word-wrap:break-word; overflow-wrap:anywhere; } .rcpt td.n { text-align:left; white-space:nowrap; width:26mm; font-variant-numeric:tabular-nums; } .rcpt.r80 td.n { width:25mm; } .rcpt .t span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .rcpt .t { display:flex; justify-content:space-between; gap:4mm; font-weight:700; } .rcpt .mut2 { font-size:90%; } .rcpt img { max-width:40mm; max-height:20mm; display:block; margin:0 auto 4px; }
+  @media print {
+    html, body { background:#fff !important; }
+    body > *:not(#printArea) { display:none !important; }
+    #printArea { display:block !important; position:static !important; width:auto; margin:0; padding:0; }
+    #printArea * { visibility:visible !important; }
+    .rcpt { color:#000; }
+    .rcpt tr, .rcpt .t, .rcpt h3 { page-break-inside:avoid; break-inside:avoid; }
+    .rcpt hr { border-top:1px dashed #000; }
+  }
+</style><style id="pgstyle"></style>
+</head>
+<body>
+<div id="netbar"><i></i></div>
+<header><b id="hTitle">سيستم المحل</b><small id="hUser"></small></header>
+<div id="offbar" class="hide">مفيش نت — أي عملية مش هتتسجل لحد ما الاتصال يرجع</div>
+<div id="alertbar" class="hide" onclick="viewInventory('alert')"></div>
+<main id="main"></main>
+<div id="modal" class="modal hide"><div class="sheet" id="sheet"></div></div>
+<nav id="nav" class="nav hide"><button id="nv_home" onclick="viewHome()"><span>🏠</span>الرئيسية</button><button onclick="viewSale(false)"><span>🛒</span>بيع</button><button id="nv_debt" onclick="viewDebtors()"><span>💰</span>الديون</button><button id="nv_invn" onclick="viewInventory()"><span>📦</span>المخزون</button></nav>
+<div id="printArea"></div>
+
+<script>
+var S = { token:'', rids:{}, lastTs:0, user:null, boot:null, cart:[], byModel:{}, view:'login', busy:false, mode:'sale', lastDone:null, stream:null };
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+// أرقام عربية (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹) بتتحوّل لاتيني قبل أي بحث أو حساب
+var AR_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+function normDigits(v) { return String(v == null ? '' : v).replace(AR_DIGITS, function (d) { var c = d.charCodeAt(0); return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660); }); }
+// الفلوس كلها بالمليم (قرش صحيح) في الكود وفي الـ API. العرض بالجنيه، والإدخال بالجنيه بيتحوّل لمليم من غير كسور عايمة.
+function toP(v) {   // جنيه مكتوب أو رقم → مليم صحيح، أو null لو مش رقم
+  if (v === null || v === undefined) return null;
+  var t = normDigits(v).replace(/[\u066C\u066B,\s]/g, function (c) { return c === '\u066B' ? '.' : ''; }).replace(/[^\d.\-]/g, '');
+  if (t === '' || t === '-' || t === '.') return null;
+  var f = parseFloat(t); if (!isFinite(f)) return null;
+  return Math.round(f * 100);
+}
+function toInt(v) { var t = normDigits(v).replace(/[^\d\-]/g, ''); if (t === '' || t === '-') return null; var x = parseInt(t, 10); return isFinite(x) ? x : null; }
+function fromP(p) { var n = Number(p); if (!isFinite(n)) return ''; return (Math.round(n) / 100).toFixed(2); }
+function money(p) { var n = Number(p); if (!isFinite(n)) n = 0; return (Math.round(n) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function localDate(d) { d = d || new Date(); try { return d.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } }
+function localStamp(d) { d = d || new Date(); try { var t = d.toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour12: false, hour: '2-digit', minute: '2-digit' }); return localDate(d).split('-').reverse().join('/') + ' ' + t; } catch (e) { return localDate(d); } }
+function photoSrc(p) { var v = p && p.photo ? String(p.photo) : ''; if (!v) return ''; if (v.charAt(0) === '/' || v.indexOf('http') === 0) return v; return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(v) + '&sz=w300'; }
+function setView(v) {
+  S.view = v; var nav = $('nav'); if (!nav) return;
+  nav.classList.toggle('hide', !S.user || v === 'login' || v === 'sale');
+  ['home', 'debt', 'invn'].forEach(function (k) { var b = $('nv_' + k); if (b) b.classList.toggle('on', k === v); });
+}
+function applyBrand() {
+  var b = (S.boot && S.boot.brand) || {};
+  if (b.color) document.documentElement.style.setProperty('--pri', b.color);
+  $('hTitle').innerHTML = (b.logo ? '<img class="logo" src="' + esc(b.logo) + '" alt="">' : '') + '<span>' + esc((S.boot && S.boot.store) || 'سيستم المحل') + '</span>';
+}
+function role() { return S.user ? S.user.role : ''; }
+function isOwner() { return role() === 'owner'; }
+function isOM() { return role() === 'owner' || role() === 'manager'; }
+function canReturn() { return isOM() || (S.boot && S.boot.flags.cashierReturn); }
+function canAddProduct() { return isOM() || (S.boot && S.boot.flags.cashierQuickAdd); }
+function canDiscount() { return isOM() || (S.boot && S.boot.flags.cashierEditDisc); }
+function pname(p) { return [p.model, p.color, p.size].filter(function (x) { return String(x).trim() !== ''; }).join(' - '); }
+function thumb(p) { var src = photoSrc(p); return src ? '<img class="thumb" loading="lazy" src="' + esc(src) + '" alt="">' : '<div class="thumb"></div>'; }
+function beep(kind) {
+  try {
+    if (!soundOn()) return;
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    S.ac = S.ac || new A(); var o = S.ac.createOscillator(), g = S.ac.createGain();
+    o.frequency.value = kind === 'bad' ? 220 : 880; g.gain.value = 0.08; o.connect(g); g.connect(S.ac.destination);
+    o.start(); o.stop(S.ac.currentTime + (kind === 'bad' ? 0.35 : 0.12));
+  } catch (e) { /* الصوت اختياري */ }
+}
+// دوال الكتابة: بتاخد معرّف طلب (reqId) ثابت لنفس العملية. لو الاتصال قطع ودوست تاني بنفس البيانات، السيرفر يعرف إنها نفس العملية ومايكرّرهاش.
+var WRITE_FNS = { submitSale:1, payCustomer:1, addPayment:1, submitReturn:1, restockReturn:1, editInvoice:1, cancelInvoice:1, undoLast:1, addSupplierPayment:1, addPurchase:1, addSupplier:1, addExpense:1, addProduct:1, addProducts:1, addInvoicePhone:1, setOnlineStatus:1, settleOnline:1, submitCount:1, changePin:1 };
+function newRid() {
+  var a = new Uint8Array(12), t = '';
+  try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (var k = 0; k < 12; k++) a[k] = Math.floor(Math.random() * 256); }
+  for (var n = 0; n < a.length; n++) t += ('0' + a[n].toString(16)).slice(-2);
+  return 'r' + Date.now().toString(36) + t;
+}
+// الاتصال بالـ Worker: POST /api على نفس الأصل (مسار نسبي، مفيش دومين مكتوب في الكود) بالشكل {fn, token, args}.
+var API_BASE = '';
+var CALL_TIMEOUT_MS = 25000;
+function apiPost(fn, token, args) {
+  var ctl = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) { } }, CALL_TIMEOUT_MS);
+  return fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fn: fn, token: token, args: args }), signal: ctl ? ctl.signal : undefined })
+    .then(function (res) {
+      return res.text().then(function (txt) {
+        clearTimeout(t);
+        var r; try { r = JSON.parse(txt); } catch (e) { throw new Error('رد غير مفهوم من السيرفر (' + res.status + '). اضغط تاني (مش هتتكرر العملية).'); }
+        return r;
+      });
+    }, function (e) { clearTimeout(t); throw e; });
+}
+function call(fn, args) {
+  args = args || {};
+  var rid = null;
+  // معرّف الطلب ثابت لكل عملية لحد ما السيرفر يرد رد نهائي، حتى لو البيانات اتعدلت في النص
+  if (WRITE_FNS[fn]) rid = S.rids[fn] || (S.rids[fn] = newRid());
+  var sent = JSON.parse(JSON.stringify(args));
+  if (rid) sent.reqId = rid;
+  return new Promise(function (resolve, reject) {
+    var timedOut = false;
+    netStart();
+    var timer = setTimeout(function () {
+      timedOut = true; netEnd(); S.busy = false;
+      document.querySelectorAll('button[data-busy]').forEach(function (b) { b.disabled = false; busyLabel(b, false); });
+      reject(new Error('الشبكة واقفة ومفيش رد من السيرفر. متأكدش إن العملية اتسجلت — اضغط تاني، وهتتسجل مرة واحدة بس.'));
+    }, CALL_TIMEOUT_MS);
+    apiPost(fn, S.token, sent).then(function (r) {
+      if (timedOut) return;
+      clearTimeout(timer); netEnd();
+      if (r && r.ok) { if (rid) delete S.rids[fn]; S.lastTs = Date.now(); resolve(r.data); return; }
+      if (rid) delete S.rids[fn];   // السيرفر رد بشكل نهائي (نجاح أو رفض) → عملية جديدة المرة الجاية
+      if (r && r.code === 'AUTH') { sessionLost(r.error); return; }
+      if (r && r.code === 'MUSTCHANGE') { viewChangePin(true); return; }
+      if (r && r.code !== 'DUPLICATE') beep('bad');
+      reject(new Error((r && r.error) || 'حصلت مشكلة في السيرفر. جرّب تاني.'));
+    }).catch(function (e) {
+      if (timedOut) return;
+      clearTimeout(timer); netEnd();
+      // مفيش رد واضح: معرّف الطلب بيفضل زي ما هو عشان إعادة المحاولة ماتكررش العملية
+      reject(new Error((e && /رد غير مفهوم/.test(e.message)) ? e.message : 'حصلت مشكلة في الاتصال بالسيرفر. لو ضغطت تاني هتتسجل مرة واحدة بس.'));
+    });
+  });
+}
+function sessionLost(msg) { saveDraft(); stopScan(); S.token = ''; S.user = null; S.boot = null; S.cart = []; S.cust = {}; closeModal(); viewLogin(); setMsg('loginMsg', (msg || 'سجّل دخولك من جديد') + ' — الفاتورة المفتوحة اتحفظت وهترجع لما تدخل تاني بنفس المستخدم.', 'err'); }
+// مؤشر اتصال: شريط رفيع فوق + تنبيه لما النت يقطع
+function netStart() { S.pend = (S.pend || 0) + 1; netDraw(); }
+function netEnd() { S.pend = Math.max(0, (S.pend || 0) - 1); netDraw(); }
+function netDraw() { var b = $('netbar'); if (b) b.classList.toggle('on', (S.pend || 0) > 0); }
+function updOffline() { var el = $('offbar'); if (el) el.classList.toggle('hide', navigator.onLine !== false); }
+window.addEventListener('online', function () { updOffline(); if (S.user) bgRefresh(); });
+window.addEventListener('offline', updOffline);
+function setMsg(id, text, kind) { var el = $(id); if (el) el.innerHTML = text ? '<div class="msg ' + (kind || 'err') + '">' + esc(text) + '</div>' : ''; }
+function openModal(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hide'); }
+// بديل داخلي لـ prompt/confirm (بيشتغل على الآيفون وأشكاله زي باقي الشاشات)
+function askText(title, sub, ph, okLabel, cb) {
+  S.askCb = cb;
+  openModal('<h2>' + esc(title) + '</h2>' + (sub ? '<div class="mut">' + esc(sub) + '</div>' : '') +
+    '<label>السبب</label><input id="askInp" placeholder="' + esc(ph || '') + '" autocomplete="off"><div id="askMsg"></div>' +
+    '<div class="grid" style="margin-top:10px"><button class="sec" onclick="closeModal()">رجوع</button><button class="ok" id="askBtn" onclick="askDone()">' + esc(okLabel || 'تأكيد') + '</button></div>');
+  setTimeout(function () { if ($('askInp')) $('askInp').focus(); }, 60);
+}
+function askDone() { var v = ($('askInp') ? $('askInp').value.trim() : ''); if (!v) return setMsg('askMsg', 'لازم تكتب سبب', 'err'); var cb = S.askCb; S.askCb = null; closeModal(); if (cb) cb(v); }
+function askConfirm(text, okLabel, cb) { S.askCb = cb; openModal('<h2>' + esc(text) + '</h2><div class="grid" style="margin-top:10px"><button class="sec" onclick="closeModal()">رجوع</button><button class="ok" onclick="askYes()">' + esc(okLabel || 'أيوه') + '</button></div>'); }
+function askYes() { var cb = S.askCb; S.askCb = null; closeModal(); if (cb) cb(); }
+function closeModal() { stopScan(); $('modal').classList.add('hide'); }
+$('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') closeModal(); });
+function waUrl(phone, text) {
+  var p = String(phone || '').replace(/[\s\-+]/g, '');
+  if (p) { if (p.indexOf('20') === 0) { /* كامل */ } else if (p.charAt(0) === '0') p = '2' + p; else if (p.length === 10 && p.charAt(0) === '1') p = '20' + p; }
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+}
+function opt(a, ph) { return (ph === false ? '' : '<option value="">' + (ph || 'اختار') + '</option>') + a.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); }
+function back() { return '<div style="margin-bottom:10px"><button class="sec" onclick="viewHome()">⬅ الرئيسية</button></div>'; }
+function payList() { return S.boot.lists.payMethods.filter(function (x) { return x !== 'آجل' && x !== 'دفع عند الاستلام'; }); }
+// الزرار بيتقفل وبيلبس علامة انتظار لحد ما الرد يرجع، ولو مفيش رد بيرجع لحاله (شوف call)
+function busyLabel(b, on) {
+  if (!b) return;
+  if (on) { if (!b.dataset.busy) b.dataset.lbl = b.innerHTML; b.dataset.busy = '1'; b.innerHTML = '⏳ جاري التنفيذ...'; }
+  else if (b.dataset.busy) { b.innerHTML = b.dataset.lbl || b.innerHTML; delete b.dataset.busy; }
+}
+function guard(btnId, fn) { if (S.busy) return; S.busy = true; var b = $(btnId); if (b) b.disabled = true; busyLabel(b, true); fn(function () { S.busy = false; if (b) b.disabled = false; busyLabel(b, false); }); }
+
+// ---------- الدخول ----------
+function viewLogin() {
+  setView('login'); $('hUser').textContent = ''; $('alertbar').classList.add('hide');
+  $('main').innerHTML = '<div class="card"><h2>دخول</h2><label>اسم المستخدم</label><input id="uname" autocomplete="username" placeholder="مثال: سعد">' +
+    '<label>الكود السري</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="اكتب الكود">' +
+    '<div id="loginMsg"></div><button class="big" style="margin-top:10px" id="loginBtn" onclick="doLogin()">دخول</button></div>';
+  $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('uname').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pin').focus(); });
+}
+function enterApp() {
+  return call('bootstrap').then(function (d) {
+    // الفلوس لازم تيجي بالمليم من الـ API — لو السيرفر مش كده نوقف بدل ما نعرض أرقام غلط
+    if (!d.api || d.api.money !== 'piasters') {
+      S.token = ''; S.user = null; S.boot = null;
+      return setMsg('loginMsg', 'نسخة السيرفر مش متوافقة مع نسخة الشاشة دي (لازم الفلوس تيجي بالمليم). مش هنكمل عشان الأرقام ماتغلطش — كلّم اللي مسؤول عن الرفع.', 'err');
+    }
+    S.boot = d; S.user = d.user; indexCatalog(); document.title = d.store || 'سيستم المحل';
+    try { S.recent = JSON.parse(localStorage.getItem('recent') || '[]') || []; } catch (e) { S.recent = []; }
+    applyBrand();
+    $('hUser').textContent = d.user.name + ' • ' + ({ owner: 'مالك', manager: 'مدير', cashier: 'كاشير' }[d.user.role]);
+    startIdleWatch(d.idleMin); restoreDraft(); viewHome();
+  });
+}
+function doLogin() {
+  var u = $('uname').value.trim(), pin = normDigits($('pin').value).trim(); if (!u || !pin) return setMsg('loginMsg', 'اكتب اسم المستخدم والكود', 'err');
+  if (S.busy) return; S.busy = true; $('loginBtn').disabled = true; setMsg('loginMsg', 'جاري الدخول...', 'ok');
+  call('login', { user: u, pin: pin }).then(function (d) {
+    S.busy = false; S.token = d.token; S.idleMin = d.idleMin;
+    if (d.mustChange) return viewChangePin(true);
+    return enterApp();
+  }).catch(function (e) { S.busy = false; if ($('loginBtn')) $('loginBtn').disabled = false; S.token = ''; if ($('loginMsg')) setMsg('loginMsg', e.message, 'err'); });
+}
+function viewChangePin(forced) {
+  setView('pin'); $('alertbar').classList.add('hide');
+  $('main').innerHTML = (forced ? '' : back()) + '<div class="card"><h2>' + (forced ? 'لازم تغيّر الكود السري قبل ما تكمل' : 'تغيير الكود السري') + '</h2>' +
+    '<label>الكود الحالي</label><input id="op" type="password" inputmode="numeric" autocomplete="current-password">' +
+    '<label>الكود الجديد (6 لـ 12 رقم، مش سهل التخمين)</label><input id="np" type="password" inputmode="numeric" autocomplete="new-password">' +
+    '<label>أعد كتابة الكود الجديد</label><input id="np2" type="password" inputmode="numeric" autocomplete="new-password"><div id="pinMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="pinBtn" onclick="doChangePin(' + (forced ? 'true' : 'false') + ')">حفظ الكود الجديد</button>' +
+    (forced ? '<div style="margin-top:10px"><button class="sec" onclick="logout()">خروج</button></div>' : '') + '</div>';
+}
+function doChangePin(forced) {
+  var op = normDigits($('op').value).trim(), np = normDigits($('np').value).trim();
+  if (!/^\d{6,12}$/.test(np)) return setMsg('pinMsg', 'الكود الجديد لازم يكون من 6 لـ 12 رقم', 'err');
+  if (np !== normDigits($('np2').value).trim()) return setMsg('pinMsg', 'الكودين مش متطابقين', 'err');
+  guard('pinBtn', function (done) {
+    call('changePin', { oldPin: op, newPin: np }).then(function () {
+      done(); if (forced) return enterApp(); setMsg('pinMsg', 'اتغيّر الكود السري', 'ok'); $('op').value = $('np').value = $('np2').value = '';
+    }).catch(function (e) { done(); setMsg('pinMsg', e.message, 'err'); });
+  });
+}
+// خروج تلقائي بعد خمول (السيرفر بيطبّقه برضه، ده بس عشان الشاشة ماتفضلش مفتوحة)
+function startIdleWatch(min) {
+  if (S.idleT) clearInterval(S.idleT); var lim = (Number(min) || 30) * 60000; S.lastTs = Date.now();
+  ['click', 'keydown', 'touchstart'].forEach(function (ev) { if (!S.idleBound) document.addEventListener(ev, function () { S.lastTs = Date.now(); }, true); }); S.idleBound = true;
+  S.idleT = setInterval(function () { if (S.user && Date.now() - S.lastTs > lim) { clearInterval(S.idleT); sessionLost('خرجت تلقائيًا بسبب عدم النشاط'); } }, 20000);
+}
+function logout() { saveDraft(); stopScan(); if (S.idleT) clearInterval(S.idleT); S.token = ''; S.user = null; S.boot = null; S.cart = []; S.cust = {}; viewLogin(); }
+// مسودة الفاتورة المفتوحة (بتتحفظ محليًا على نفس الجهاز وترجع لنفس المستخدم بس)
+function draftKey() { return 'draft:' + ((S.user && S.user.name) || ''); }
+function saveDraft() {
+  try {
+    if (!S.user) return;
+    var c = S.cust || {};
+    if (!S.cart.length && !(c.name || c.phone)) { localStorage.removeItem(draftKey()); return; }
+    localStorage.setItem(draftKey(), JSON.stringify({ cart: S.cart, cust: c, mode: S.mode, at: Date.now() }));
+  } catch (e) { /* مفيش تخزين */ }
+}
+function clearDraft() { try { if (S.user) localStorage.removeItem(draftKey()); } catch (e) { } }
+function restoreDraft() {
+  S.cart = []; S.cust = {}; S.restored = 0;
+  try {
+    var raw = localStorage.getItem(draftKey()); if (!raw) return;
+    var d = JSON.parse(raw); if (!d || !d.cart || !d.cart.length) return;
+    S.cart = d.cart; S.cust = d.cust || {}; S.mode = d.mode === 'online' ? 'online' : 'sale'; S.restored = d.cart.length;
+  } catch (e) { }
+}
+window.addEventListener('beforeunload', function (e) { if (S.cart && S.cart.length) { e.preventDefault(); e.returnValue = ''; return ''; } });
+window.addEventListener('pagehide', function () { saveDraft(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveDraft(); });
+// ماسح باركود USB/بلوتوث بيكتب أرقام وEnter — بنلمّهم حتى لو التركيز مش في خانة البحث
+var scanBuf = '', scanT = 0;
+document.addEventListener('keydown', function (e) {
+  if (S.view !== 'sale' || !S.boot) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+  if (e.key === 'Enter') { if (scanBuf.length >= 4) { var c = scanBuf; scanBuf = ''; addByCode(c); } return; }
+  if (e.key.length === 1) { var now = Date.now(); if (now - scanT > 400) scanBuf = ''; scanT = now; scanBuf += e.key; }
+}, true);
+function indexCatalog() { S.byModel = {}; S.boot.products.forEach(function (p) { (S.byModel[p.model] = S.byModel[p.model] || []).push(p); }); updateAlert(); }
+function bgRefresh() { call('bootstrap').then(function (d) { S.boot = d; indexCatalog(); S.stale = false; }).catch(function () { S.stale = true; if (S.view === 'sale' && $('saleToast')) saleNotice('مش قادر أحيّن الأسعار والمخزون دلوقتي. المعروض ممكن يكون قديم — جرّب تاني بعد شوية.', 'warn'); }); }
+function refresh(next) { bgRefresh(); if (next) next(); return Promise.resolve(); }
+function bumpStock(code, delta) {
+  var p = S.boot.products.filter(function (x) { return x.code === code; })[0];
+  if (p) { p.avail = Math.max(0, p.avail + delta); if (p.avail <= 0) p.status = 'نفد'; else if (p.status === 'نفد') p.status = ''; }
+  if (S.inv) { var q = S.inv.filter(function (x) { return x.code === code; })[0]; if (q) { q.avail = Math.max(0, (Number(q.avail) || 0) + delta); if (q.avail <= 0) q.status = 'نفد'; else if (q.status === 'نفد') q.status = ''; } }
+}
+function updateAlert() {
+  var a = S.boot.alerts, el = $('alertbar');
+  if (a.out + a.low > 0) { el.textContent = '⚠ ' + (a.out ? a.out + ' صنف خلص' : '') + (a.out && a.low ? ' و' : '') + (a.low ? a.low + ' صنف قارب على الخلاص' : '') + ' — اضغط للتفاصيل'; el.classList.remove('hide'); }
+  else el.classList.add('hide');
+}
+
+// ---------- الرئيسية ----------
+function viewHome() {
+  stopScan(); setView('home');
+  var h = '';
+  (S.boot.capacityWarnings || []).forEach(function (w) { h += '<div class="msg warn">' + esc(w) + '</div>'; });
+  if (S.restored) { h += '<div class="msg ok">رجّعت فاتورة مفتوحة فيها ' + S.restored + ' صنف — كمّل من «فاتورة بيع».</div>'; S.restored = 0; }
+  h += '<div class="grid menu"><button onclick="viewSale(false)">🛒 فاتورة بيع</button><button onclick="viewSale(true)">🌐 طلب أونلاين</button>' +
+    '<button onclick="viewDebtors()">💰 ديون العملاء</button><button onclick="viewInvoices()">🔎 فواتير وعملاء</button>' +
+    '<button onclick="viewInventory()">📦 المخزون</button><button onclick="viewOnline()">🚚 متابعة الأونلاين</button>';
+  if (canReturn()) h += '<button onclick="viewReturn()">↩️ مرتجع</button>';
+  if (canAddProduct()) h += '<button onclick="viewProduct()">➕ صنف جديد</button>';
+  if (isOM()) h += '<button onclick="viewBulk()">🧩 أصناف بالمقاسات/إكسل</button>';
+  if (isOM()) h += '<button onclick="viewDead()">🐌 بضاعة راكدة</button>';
+  if (isOM()) h += '<button onclick="viewBuy()">📥 شراء بضاعة</button><button onclick="viewCount()">📋 جرد وتسوية</button><button onclick="viewPending()">⏳ مرتجعات تنتظر اعتماد</button><button onclick="viewSummary()">📊 ملخص اليوم</button>';
+  if (isOwner()) h += '<button onclick="viewSuppliers()">🏭 الموردين</button><button onclick="viewExpense()">🧾 مصروف</button><button onclick="viewLog()">🕘 سجل العمليات</button><button onclick="viewLists()">⚙️ القوائم والاختيارات</button><button onclick="viewBrand()">🎨 هوية المحل</button>';
+  h += '</div><div class="center" style="margin-top:16px"><button class="sec" onclick="viewChangePin(false)">🔑 تغيير الكود السري</button> <button class="sec" onclick="logout()">خروج</button></div>';
+  $('main').innerHTML = h;
+}
+
+// ---------- البحث الذكي ----------
+function matches(p, q) {
+  var hay = normDigits(p.code + ' ' + p.model + ' ' + p.color + ' ' + p.size + ' ' + p.barcode).toLowerCase();
+  return normDigits(q).toLowerCase().split(/\s+/).filter(Boolean).every(function (t) { return hay.indexOf(t) >= 0; });
+}
+function findProducts(q) {
+  q = normDigits(String(q || '')).trim(); if (!q) return [];
+  var low = q.toLowerCase();
+  var list = S.boot.products.filter(function (p) { return matches(p, q); });
+  list.sort(function (a, b) {
+    var sa = (a.code.toLowerCase() === low || a.barcode === q ? 0 : (a.code.toLowerCase().indexOf(low) === 0 || a.model.toLowerCase().indexOf(low) === 0 ? 1 : 2));
+    var sb = (b.code.toLowerCase() === low || b.barcode === q ? 0 : (b.code.toLowerCase().indexOf(low) === 0 || b.model.toLowerCase().indexOf(low) === 0 ? 1 : 2));
+    return sa - sb;
+  });
+  return list.slice(0, 12);
+}
+function exactProduct(q) {
+  q = normDigits(String(q || '')).trim(); if (!q) return null;
+  var low = q.toLowerCase();
+  return S.boot.products.filter(function (p) { return normDigits(p.barcode) === q || p.code.toLowerCase() === low; })[0] || null;
+}
+function resHtml(list, fn) {
+  if (!list.length) return '<div class="mut" style="padding:8px 0">مفيش صنف مطابق. لو الصنف مش مسجل، اطلب من المدير أو المالك يضيفه.</div>';
+  return list.map(function (p) {
+    return '<div class="res" data-code="' + esc(p.code) + '" onclick="' + fn + '(this.dataset.code,true)">' + thumb(p) + '<div style="flex:1;min-width:0"><div>' + esc(pname(p)) + '</div>' +
+      '<div class="mut">' + esc(p.code) + (p.price ? ' • ' + money(p.price) + ' ج.م' : '') + '</div></div><div class="' + (p.avail <= 0 ? 'badtxt' : (p.status === 'قارب على النفاد' ? 'badtxt' : 'oktxt')) + '">' + (p.avail <= 0 ? 'خلص' : 'متاح ' + p.avail) + '</div></div>';
+  }).join('');
+}
+
+// ---------- ماسح الباركود بالكاميرا (اختياري) ----------
+function stopScan() { if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; } S.scanning = false; }
+function scanBarcode(onCode) {
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices) return openModal('<h2>الكاميرا مش مدعومة في المتصفح ده</h2><div class="mut">المتصفح ده مايقراش الباركود من الكاميرا. استخدم ماسح باركود أو اكتب الكود في خانة البحث.</div><button class="big sec" style="margin-top:10px" onclick="closeModal()">تمام</button>');
+  openModal('<h2>وجّه الكاميرا على الباركود</h2><video id="vid" autoplay playsinline style="width:100%;border-radius:10px;background:#000"></video><button class="big sec" style="margin-top:10px" onclick="closeModal()">إلغاء</button>');
+  var det = new BarcodeDetector();
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
+    S.stream = st; S.scanning = true; var v = $('vid'); v.srcObject = st;
+    (function loop() {
+      if (!S.scanning) return;
+      det.detect(v).then(function (codes) { if (codes.length) { var c = codes[0].rawValue; closeModal(); onCode(c); } else setTimeout(loop, 250); }).catch(function () { setTimeout(loop, 400); });
+    })();
+  }).catch(function () { photoBarcodeModal(onCode); });
+}
+// بديل لو الكاميرا المباشرة مش متاحة (زي صفحات Apps Script): تصوير الباركود بكاميرا الموبايل العادية وقراءته من الصورة
+function photoBarcodeModal(onCode) {
+  S.bcCb = onCode;
+  openModal('<h2>الكاميرا المباشرة مش متاحة هنا</h2><div class="mut">اضغط الزرار وصوّر الباركود بكاميرا الموبايل، وهقراه من الصورة.</div>' +
+    '<label class="big ok" style="display:block;text-align:center;margin-top:10px;padding:14px;border-radius:10px;background:var(--pri);color:#fff;cursor:pointer">📸 صوّر الباركود<input id="bcfile" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoBarcodeDone(this)"></label>' +
+    '<div id="bcMsg"></div><button class="big sec" style="margin-top:10px" onclick="closeModal()">إلغاء</button>');
+}
+function photoBarcodeDone(inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  if (!('BarcodeDetector' in window) || !window.createImageBitmap) return setMsg('bcMsg', 'المتصفح ده مش بيقرا الباركود من الصورة. اكتب الكود أو استخدم قارئ باركود.', 'err');
+  setMsg('bcMsg', 'بقرا الصورة...', 'ok');
+  createImageBitmap(f).then(function (bmp) { return new BarcodeDetector().detect(bmp); }).then(function (codes) {
+    if (codes && codes.length) { var cb = S.bcCb; closeModal(); if (cb) cb(codes[0].rawValue); }
+    else { inp.value = ''; setMsg('bcMsg', 'مقدرتش أقرا باركود في الصورة. قرّب وخلي الإضاءة كويسة وصوّر تاني.', 'err'); }
+  }).catch(function () { inp.value = ''; setMsg('bcMsg', 'مقدرتش أقرا الصورة. جرّب تصوّر تاني.', 'err'); });
+}
+
+// ---------- فاتورة البيع / طلب أونلاين ----------
+// خانات الفاتورة اللي بتتحفظ مع المسودة (بتفضل موجودة لو الشاشة اتغيّرت أو الجلسة قفلت)
+var SALE_FIELDS = { cname: 'name', cphone: 'phone', snote: 'note', oaddr: 'addr', ocomp: 'comp', ofee: 'fee', ocs: 'cs', paid: 'paid' };
+function saleField(k) { var el = $(k); if (!el) return; S.cust = S.cust || {}; S.cust[SALE_FIELDS[k]] = el.value; saveDraft(); }
+function fillSaleFields() { Object.keys(SALE_FIELDS).forEach(function (k) { var el = $(k); if (!el) return; var v = (S.cust || {})[SALE_FIELDS[k]]; if (v !== undefined && v !== null && v !== '') el.value = v; }); }
+function viewSale(online) {
+  var want = online ? 'online' : 'sale';
+  // فاتورة مفتوحة ومعناها هيتغير؟ بنسأل الأول بدل ما الطلب الأونلاين يتحوّل لفاتورة محل في السكوت
+  if (S.cart.length && S.mode && S.mode !== want && S.modeOk !== want) {
+    var fromT = S.mode === 'online' ? 'طلب أونلاين' : 'فاتورة بيع', toT = online ? 'طلب أونلاين' : 'فاتورة بيع';
+    return askConfirm('في ' + fromT + ' مفتوحة فيها ' + S.cart.length + ' صنف. تحوّلها لـ' + toT + '؟', 'حوّلها', function () { S.modeOk = want; viewSale(online); });
+  }
+  S.modeOk = null;
+  setView('sale'); S.mode = want; S.credit = false; S.sameAs = ''; S.matchDone = ''; S.cust = S.cust || {}; var L = S.boot.lists;
+  var chOpts = L.channels.filter(function (c) { return c !== 'أونلاين'; }); if (!chOpts.length) chOpts = L.channels.slice();
+  var top = (S.boot.top || []).map(function (m) { return '<span class="chip" data-m="' + esc(m) + '" onclick="pickModel(this.dataset.m)">' + esc(m) + '</span>'; }).join('');
+  var onl = online ? '<div class="card"><h2>بيانات الطلب</h2><label>العنوان</label><input id="oaddr" oninput="saleField(\'oaddr\')"><div class="grid"><div><label>شركة الشحن</label><select id="ocomp" onchange="saleField(\'ocomp\')">' + opt(L.ship) + '</select></div>' +
+    '<div><label>أجرة الشحن علينا</label><input id="ofee" type="text" inputmode="decimal" value="0" oninput="saleField(\'ofee\');updateTotals()"></div></div>' +
+    '<label>شحن بيدفعه العميل فوق الفاتورة (سيبه 0 لو الشحن مجاني والمحل متحمله)</label><input id="ocs" type="text" inputmode="decimal" value="0" oninput="saleField(\'ocs\');updateTotals()">' +
+    '<label><input type="checkbox" id="ocod" checked style="width:auto" onchange="renderCart()"> الدفع عند الاستلام (الفلوس عند شركة الشحن)</label><div class="mut" id="codNote"></div></div>' : '';
+  $('main').innerHTML = back() +
+    '<div class="card"><h2>' + (online ? 'طلب أونلاين' : 'فاتورة بيع') + '</h2>' +
+    '<div style="display:flex;gap:8px"><input id="q" placeholder="ابحث بالاسم أو الكود أو الباركود..." oninput="renderSearch()" onkeydown="searchKey(event)" autocomplete="off" enterkeyhint="done" autocapitalize="off" spellcheck="false">' +
+    ('<button class="sec" onclick="scanBarcode(addByCode)">📷</button>') + '</div>' +
+    '<div id="results"></div>' + (top ? '<div class="mut" style="margin-top:8px">الأكثر مبيعاً</div><div class="chips">' + top + '</div>' : '') +
+    '<details style="margin-top:6px"><summary class="mut">تصفح بالموديل</summary><div id="models" class="chips"></div></details></div>' +
+    '<div class="card"><h2>الفاتورة</h2><div id="cart"></div><div id="saleMsg"></div></div>' + onl +
+    '<div class="card" id="checkout">' + (online ? '' : (chOpts.length === 1 ? '<input type="hidden" id="channel" value="' + esc(chOpts[0]) + '">' : '<label>القناة</label><select id="channel">' + opt(chOpts) + '</select>')) +
+    '<div id="payBox"><label>الدفع</label><div class="grid"><button class="ok" id="pmode_full" onclick="setPayMode(false)">دفع كامل</button><button class="sec" id="pmode_credit" onclick="setPayMode(true)">آجل / دفع جزء</button></div>' +
+    '<div id="pmWrap"><label id="pmLabel">طريقة الدفع</label><select id="pm">' + opt(payList()) + '</select></div>' +
+    '<div id="paidWrap" class="hide"><label>المدفوع الآن (سيبه فاضي لو لسه ما دفعش)</label><input id="paid" type="text" inputmode="decimal" oninput="saleField(\'paid\');updateTotals()"></div>' +
+    '<div id="credit" class="hide"><div class="msg warn">بيع آجل: اسم العميل مطلوب. رقم التليفون اختياري لكن مفيد عشان تبعت تذكير واتساب.</div></div></div>' +
+    '<label>اسم العميل' + (online ? '' : ' (اختياري، ومطلوب لو آجل)') + '</label><input id="cname" list="custs" oninput="S.sameAs=\'\';S.matchDone=\'\';fillPhone();saleField(\'cname\')"><datalist id="custs">' + (S.boot.customers || []).map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join('') + '</datalist>' +
+    '<label>رقم تليفون العميل / واتساب' + (online ? '' : ' (اختياري)') + '</label><input id="cphone" type="tel" inputmode="tel" oninput="saleField(\'cphone\')">' +
+    '<label>ملاحظة (اختياري)</label><input id="snote" oninput="saleField(\'snote\')"></div>' +
+    '<div class="mut" style="text-align:center;margin:8px 0 90px"><a href="#" id="sndLink" onclick="toggleSound();return false"></a></div>' +
+    '<div id="saleToast" aria-live="polite"></div>' +
+    '<div class="bar"><div>الإجمالي<div class="tot" id="total">0</div><div class="mut" id="pcount"></div></div><button class="ok" id="saveSale" onclick="reviewSale()">مراجعة وحفظ</button></div>';
+  renderModels(); fillSaleFields(); renderCart(); if (!online && chOpts.length > 1) $('channel').value = chOpts[0]; soundLabel();
+  if ($('q') && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) $('q').focus();
+}
+function renderSearch() {
+  var q = $('q').value;
+  if (!q.trim()) { $('results').innerHTML = ''; return; }
+  var all = S.boot.products.filter(function (p) { return matches(p, q); });
+  $('results').innerHTML = resHtml(findProducts(q), 'addByCode') + (all.length > 12 ? '<div class="mut center">فيه ' + all.length + ' نتيجة — بتظهر أول 12. كمّل حروف أو اكتب الكود.</div>' : '');
+}
+function searchKey(e) {
+  if (e.key !== 'Enter') return; e.preventDefault();
+  var q = $('q').value, ex = exactProduct(q), list = findProducts(q);
+  if (ex) addByCode(ex.code); else if (list.length === 1) addByCode(list[0].code);
+}
+// keep=true: من قايمة النتائج — بنسيب البحث زي ما هو عشان ضغطة تانية تزود قطعة تانية
+function addByCode(code, keep) {
+  code = normDigits(code);
+  var p = S.boot.products.filter(function (x) { return x.code === code; })[0] || exactProduct(code);
+  if (!p) return setMsg('saleMsg', 'الكود "' + code + '" مش موجود. لو الصنف جديد اطلب من المدير يضيفه.', 'err');
+  addToCart(p);
+  if ($('q')) { if (!keep) { $('q').value = ''; $('results').innerHTML = ''; } $('q').focus(); }
+}
+function renderModels() {
+  if (!$('models')) return;
+  var ks = Object.keys(S.byModel);
+  $('models').innerHTML = ks.slice(0, 80).map(function (m) { return '<span class="chip" data-m="' + esc(m) + '" onclick="pickModel(this.dataset.m)">' + esc(m) + '</span>'; }).join('') + (ks.length > 80 ? '<div class="mut">معروض أول 80 موديل من ' + ks.length + ' — استخدم البحث فوق.</div>' : '');
+}
+function pickModel(m) {
+  var items = S.byModel[m] || [], colors = []; items.forEach(function (i) { if (colors.indexOf(i.color) < 0) colors.push(i.color); });
+  if (colors.length === 1) return pickColor(m, colors[0]);
+  openModal('<h2>' + esc(m) + '</h2><div class="mut">اختار اللون</div><div class="chips">' + colors.map(function (c) {
+    return '<span class="chip" data-m="' + esc(m) + '" data-c="' + esc(c) + '" onclick="pickColor(this.dataset.m,this.dataset.c)">' + esc(c || 'بدون لون') + '</span>'; }).join('') + '</div>');
+}
+function pickColor(m, c) {
+  var items = (S.byModel[m] || []).filter(function (i) { return i.color === c; });
+  if (items.length === 1) { closeModal(); return addToCart(items[0]); }
+  var cols = []; (S.byModel[m] || []).forEach(function (i) { if (cols.indexOf(i.color) < 0) cols.push(i.color); });
+  openModal('<h2>' + esc(m) + (c ? ' - ' + esc(c) : '') + '</h2><div class="mut">اختار المقاس</div><div class="chips">' + items.map(function (i) {
+    return '<span class="chip' + (i.avail > 0 ? '' : ' off') + '" data-code="' + esc(i.code) + '" onclick="pickItem(this.dataset.code)">' + esc(i.size || 'بدون مقاس') + ' (' + i.avail + ')</span>'; }).join('') + '</div>' +
+    (cols.length > 1 ? '<button class="big sec" style="margin-top:10px" data-m="' + esc(m) + '" onclick="pickModel(this.dataset.m)">⬅ رجوع للألوان</button>' : ''));
+}
+function pickItem(code) { var p = S.boot.products.filter(function (x) { return x.code === code; })[0]; closeModal(); if (p) addToCart(p); }
+// المتاح بيتقرأ من الكتالوج الحالي مش من لقطة قديمة وقت ما الصنف اتضاف
+function liveAvail(code) { var p = (S.boot && S.boot.products || []).filter(function (x) { return x.code === code; })[0]; return p ? Number(p.avail) || 0 : null; }
+function addToCart(p) {
+  var av = liveAvail(p.code); if (av !== null) p.avail = av;
+  recentAdd(p.code);
+  if (p.avail <= 0) { beep('bad'); return setMsg('saleMsg', 'الصنف ده خلص: ' + pname(p), 'err'); }
+  var l = S.cart.filter(function (x) { return x.code === p.code; })[0];
+  if (l) { if (l.qty + 1 > p.avail) { beep('bad'); return setMsg('saleMsg', 'المتاح ' + p.avail + ' بس', 'err'); } l.qty++; l.avail = p.avail; }
+  else S.cart.push({ code: p.code, name: pname(p), qty: 1, price: Math.round(Number(p.price) || 0), discount: 0, avail: p.avail, photo: p.photo });
+  beep('ok');   // الإضافة نجحت — الصوت مايبقاش صوت رفض
+  setMsg('saleMsg', p.avail <= 2 ? 'تنبيه: باقي ' + p.avail + ' بس من ' + pname(p) : '', p.avail <= 2 ? 'warn' : 'ok'); renderCart();
+}
+function chg(i, d) {
+  var l = S.cart[i]; if (!l) return; var n = l.qty + d, av = liveAvail(l.code); if (av !== null) l.avail = av;
+  if (n < 1) S.cart.splice(i, 1); else if (n > l.avail) return setMsg('saleMsg', 'المتاح ' + l.avail + ' بس', 'err'); else l.qty = n;
+  renderCart();
+}
+var MAX_LINE_P = 10000000;    // 100 ألف جنيه للوحدة — فوق كده غالبًا غلطة كتابة
+var MAX_TOTAL_P = 100000000;  // مليون جنيه للفاتورة
+// السعر والخصم بالمليم. المدخلات بالجنيه وبتتحوّل من غير كسور عايمة.
+function setField(i, f, v) {
+  var l = S.cart[i]; if (!l) return;
+  var pv = toP(v);
+  if (pv === null) { saleNotice(f === 'price' ? 'سعر الوحدة لازم يكون رقم — سيبنا آخر سعر صحيح.' : 'الخصم لازم يكون رقم — سيبنا آخر خصم صحيح.', 'warn'); return; }
+  if (pv < 0) return saleNotice('مفيش سعر أو خصم بالسالب.', 'err');
+  if (f === 'price') {
+    if (pv > MAX_LINE_P) return saleNotice('السعر ده كبير أوي — راجعه.', 'err');
+    l.price = pv;
+  } else {
+    var gross = (Number(l.qty) || 0) * (Number(l.price) || 0), cap = gross, pct = 0;
+    if (!isOwner()) { pct = Number(S.boot.flags.mgrDiscPct) || 0; cap = Math.floor(gross * pct / 100); }
+    if (pv > cap) return saleNotice('الخصم أكبر من المسموح (' + money(cap) + ' ج.م' + (isOwner() ? '' : ' — ' + pct + '% من السطر') + ').', 'err');
+    l.discount = pv;
+  }
+  updateTotals(); saveDraft();
+}
+function lineTotal(l) { return (Number(l.qty) || 0) * (Number(l.price) || 0) - (Number(l.discount) || 0); }  // بالمليم، رقم صحيح
+function cartTotal() { var t = 0; S.cart.forEach(function (l) { t += lineTotal(l); }); return Math.round(t); }
+function renderCart() {
+  if (!S.cart.length) $('cart').innerHTML = '<div class="mut">ابحث عن صنف أو اضغط على موديل عشان تضيفه</div>' + recentHtml();
+  else $('cart').innerHTML = S.cart.map(function (l, i) {
+    var edit = '';
+    if (isOwner()) edit = '<div class="grid" style="margin-top:6px"><div><div class="mut">سعر الوحدة</div><input id="p' + i + '" type="text" inputmode="decimal" value="' + fromP(l.price) + '" oninput="setField(' + i + ',\'price\',this.value)"></div>' +
+      '<div><div class="mut">خصم</div><input id="d' + i + '" type="text" inputmode="decimal" value="' + (l.discount ? fromP(l.discount) : '') + '" oninput="setField(' + i + ',\'discount\',this.value)"></div></div>';
+    else if (canDiscount()) edit = '<div style="margin-top:6px"><div class="mut">خصم (لحد ' + S.boot.flags.mgrDiscPct + '% من السطر)</div><input id="d' + i + '" type="text" inputmode="decimal" value="' + (l.discount ? fromP(l.discount) : '') + '" oninput="setField(' + i + ',\'discount\',this.value)"></div>';
+    return '<div class="row"><div>' + esc(l.name) + '<div class="mut">' + money(l.price) + ' ج.م</div>' + edit + '</div>' +
+      '<div class="qty"><button class="sec" onclick="chg(' + i + ',-1)">−</button><span class="qtynum" data-i="' + i + '" onclick="qtyPad(this.dataset.i)">' + l.qty + '</span><button class="sec" onclick="chg(' + i + ',1)">+</button></div></div>';
+  }).join('') + recentHtml();
+  updateTotals(); saveDraft();
+}
+// كيبورد أرقام داخلي — بديل كيبورد الموبايل في خانة الكمية
+function qtyPad(i) {
+  var l = S.cart[i]; if (!l) return;
+  S.padVal = String(l.qty); S.padIdx = Number(i);
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', '⌫'];
+  openModal('<h2>' + esc(l.name) + '</h2><div class="mut">المتاح ' + l.avail + '</div>' +
+    '<div id="padVal" style="font-size:34px;font-weight:700;text-align:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin:8px 0">' + l.qty + '</div>' +
+    '<div class="grid3" style="gap:8px">' + keys.map(function (k) {
+      return '<button class="sec" style="font-size:19px;padding:15px 0" data-k="' + k + '" onclick="padKey(this.dataset.k)">' + k + '</button>'; }).join('') + '</div>' +
+    '<div class="grid" style="margin-top:10px"><button class="sec" onclick="closeModal()">رجوع</button><button class="ok" onclick="padOk()">تأكيد</button></div>');
+}
+function padKey(k) {
+  if (k === 'مسح') S.padVal = '';
+  else if (k === '⌫') S.padVal = String(S.padVal || '').slice(0, -1);
+  else if (String(S.padVal || '').length < 4) S.padVal = String(S.padVal || '') + k;
+  if ($('padVal')) $('padVal').textContent = S.padVal || '0';
+}
+function padOk() {
+  var n = toInt(S.padVal), i = S.padIdx, l = S.cart[i];
+  closeModal();
+  if (!l || n === null || n < 0) return;
+  if (n === 0) { S.cart.splice(i, 1); return renderCart(); }
+  if (n > l.avail) { setMsg('saleMsg', 'المتاح ' + l.avail + ' بس — حطينا ' + l.avail, 'warn'); n = l.avail; }
+  l.qty = n; renderCart();
+}
+// آخر الأصناف اللي اتضافت — ضغطة واحدة تزود قطعة تانية
+function recentAdd(code) {
+  S.recent = (S.recent || []).filter(function (c) { return c !== code; });
+  S.recent.unshift(code); S.recent = S.recent.slice(0, 6);
+  try { localStorage.setItem('recent', JSON.stringify(S.recent)); } catch (e) { }
+}
+function recentHtml() {
+  var codes = (S.recent || []).filter(function (c) { return S.boot.products.some(function (p) { return p.code === c; }); });
+  if (codes.length < 2) return '';
+  return '<div class="mut" style="margin-top:8px">آخر الأصناف</div><div class="chips">' + codes.map(function (c) {
+    var p = S.boot.products.filter(function (x) { return x.code === c; })[0];
+    return '<span class="chip" data-code="' + esc(c) + '" onclick="addByCode(this.dataset.code,true)">' + esc(p ? pname(p) : c) + '</span>';
+  }).join('') + '</div>';
+}
+function setPayMode(c) {
+  S.credit = !!c; $('pmode_full').className = c ? 'sec' : 'ok'; $('pmode_credit').className = c ? 'ok' : 'sec';
+  $('paidWrap').classList.toggle('hide', !c); $('credit').classList.toggle('hide', !c);
+  $('pmLabel').textContent = c ? 'طريقة دفع المقدم (لو دفع حاجة دلوقتي)' : 'طريقة الدفع'; updateTotals();
+}
+function fillPhone() {
+  var n = $('cname').value.trim().toLowerCase(), c = (S.boot.customers || []).filter(function (x) { return x.name.toLowerCase() === n; })[0];
+  if (c && c.phone && !$('cphone').value) $('cphone').value = c.phone;
+}
+function updateTotals() {
+  var t = cartTotal(); if ($('total')) $('total').textContent = money(t);
+  if ($('pcount')) { var pc = 0; S.cart.forEach(function (l) { pc += Number(l.qty) || 0; }); $('pcount').textContent = S.cart.length ? pc + ' قطعة' : ''; }
+  var cod = S.mode === 'online' && $('ocod') && $('ocod').checked;
+  if ($('codNote')) $('codNote').textContent = cod ? 'هتتحصّل من العميل: ' + money(t + (toP($('ocs').value) || 0)) + ' ج.م (الفاتورة + الشحن)' : '';
+  if ($('payBox')) $('payBox').classList.toggle('hide', cod);
+}
+function saleArgs() {
+  var online = S.mode === 'online', cod = online && $('ocod').checked;
+  // المدفوع بالمليم (صحيح). فاضي = دفع كامل.
+  var paidVal = cod ? '' : (S.credit ? (toP($('paid').value) === null ? 0 : toP($('paid').value)) : '');
+  var a = { payMethod: $('pm') ? $('pm').value : '', paid: paidVal, customerName: $('cname').value, phone: normDigits($('cphone').value), sameAs: S.sameAs || '', note: $('snote').value,
+    lines: S.cart.map(function (l) { return { code: l.code, qty: l.qty, price: l.price, discount: l.discount }; }) };
+  if (online) { a.online = { address: $('oaddr').value, company: $('ocomp').value, fee: (toP($('ofee').value) || 0), custShip: (toP($('ocs').value) || 0) }; a.cod = cod; } else a.channel = $('channel').value;
+  return a;
+}
+// إشعار ثابت قرب شريط الحفظ (مايختفيش لوحده)، ومعاه نقل التركيز لخانة المشكلة. ✖ خطأ يمنع الحفظ، ⚠ تحذير، ✔ نجاح
+function saleNotice(text, kind, focusId) {
+  var el = $('saleToast'); if (!el) return setMsg('saleMsg', text, kind);
+  var ic = kind === 'ok' ? '✔ ' : (kind === 'warn' ? '⚠ ' : '✖ ');
+  el.innerHTML = text ? '<div class="msg ' + (kind || 'err') + '"><span>' + ic + esc(text) + '</span><button onclick="this.parentNode.parentNode.innerHTML=\'\'" aria-label="إغلاق">×</button></div>' : '';
+  if (kind !== 'ok') beep('bad');
+  if (focusId && $(focusId)) { try { $(focusId).scrollIntoView({ block: 'center', behavior: 'smooth' }); $(focusId).focus(); } catch (e) { /* اختياري */ } }
+}
+function soundOn() { try { return localStorage.getItem('mute') !== '1'; } catch (e) { return true; } }
+function soundLabel() { var l = $('sndLink'); if (l) l.textContent = soundOn() ? '🔔 صوت التنبيه: شغّال (اضغط لإيقافه)' : '🔕 صوت التنبيه: متوقف (اضغط لتشغيله)'; }
+function toggleSound() { try { localStorage.setItem('mute', soundOn() ? '1' : '0'); } catch (e) { /* مفيش تخزين */ } soundLabel(); }
+// الآجل من غير تليفون: لو الاسم موجود وعليه باقي، نسأل الكاشير "نفس العميل ولا عميل تاني؟" قبل المراجعة
+function reviewSale() {
+  var a = saleArgs(), t = cartTotal(), online = S.mode === 'online', cod = online && a.cod;
+  var paid = (cod || a.paid === '') ? t : Number(a.paid), digits = normDigits(a.phone || '').replace(/\D/g, '').length;
+  if (S.cart.length && !online && !cod && S.credit && paid < t && a.customerName.trim() && digits < 8 && !S.sameAs && S.matchDone !== a.customerName.trim() && (paid <= 0 || a.payMethod)) {
+    return call('matchCustomer', { name: a.customerName }).then(function (r) {
+      if (!r.matches.length) { S.matchDone = a.customerName.trim(); return reviewSale1(); }
+      S.matchR = r; openModal('<h2>في عميل بنفس الاسم</h2><div class="mut">اختار هل ده نفس العميل ولا عميل تاني بنفس الاسم:</div>' +
+        r.matches.map(function (m, i) { return '<button class="big sec" style="margin-top:8px;text-align:right" onclick="chooseCust(' + i + ')">نفس العميل: ' + esc(m.name) + '<br><span class="mut">' + (m.hasPhone ? esc(m.phone) : 'بدون رقم') + ' • عليه ' + money(m.total) + ' ج.م • ' + esc(m.invoices) + ' فاتورة' + (m.lastDate ? ' • آخر فاتورة ' + esc(m.lastDate) : '') + '</span></button>'; }).join('') +
+        '<button class="big" style="margin-top:8px" onclick="chooseNewCust()">عميل تاني (هيتسجل باسم «' + esc(r.suggest) + '»)</button><button class="big sec" style="margin-top:8px" onclick="closeModal()">رجوع</button>');
+    }).catch(function (e) { saleNotice(e.message, 'err'); });
+  }
+  reviewSale1();
+}
+function chooseCust(i) { S.sameAs = S.matchR.matches[i].key; closeModal(); reviewSale1(); }
+function chooseNewCust() { $('cname').value = S.matchR.suggest; S.matchDone = S.matchR.suggest; S.sameAs = ''; closeModal(); reviewSale1(); }
+function reviewSale1() {
+  if (!S.cart.length) return saleNotice('الفاتورة فاضية. أضف صنف الأول.', 'err', 'q');
+  var a = saleArgs(), t = cartTotal(), online = S.mode === 'online', cod = online && a.cod;
+  if (!online && !a.channel) return saleNotice('اختار القناة', 'err', 'channel');
+  // فحص السطور قبل أي حاجة: مفيش كمية أو سعر ناقص، ومفيش إجمالي سالب
+  for (var i = 0; i < S.cart.length; i++) {
+    var ln = S.cart[i];
+    if (!(Number(ln.qty) >= 1)) return saleNotice('كمية «' + ln.name + '» مش صحيحة. أقل حاجة 1.', 'err');
+    if (ln.price === '' || ln.price === null || !(Number(ln.price) >= 0)) return saleNotice('سعر «' + ln.name + '» ناقص. اكتب السعر الأول (مينفعش نسيب الخانة فاضية).', 'err');
+    if (lineTotal(ln) < 0) return saleNotice('خصم «' + ln.name + '» أكبر من قيمته — السطر بقى بالسالب.', 'err');
+  }
+  if (t < 0) return saleNotice('إجمالي الفاتورة سالب. راجع الخصومات.', 'err');
+  if (t > MAX_TOTAL_P) return saleNotice('إجمالي الفاتورة كبير أوي (' + money(t) + ' ج.م). راجع الأسعار والكميات.', 'err');
+  var paid = (cod || a.paid === '') ? t : Number(a.paid);
+  if (!cod && paid > t) return saleNotice('المدفوع أكبر من إجمالي الفاتورة (' + money(t) + ' ج.م). صحّح المبلغ أو سيبه فاضي للدفع الكامل.', 'err', 'paid');
+  if (!cod && S.credit && !a.customerName.trim()) return saleNotice('البيع الآجل محتاج اسم العميل', 'err', 'cname');
+  if (!cod && (!S.credit || paid > 0) && !a.payMethod) return saleNotice('اختار طريقة الدفع', 'err', 'pm');
+  var phDigits = normDigits(a.phone || '').replace(/\D/g, '').length;
+  if (!cod && paid < t && phDigits > 0 && phDigits < 8) return saleNotice('رقم التليفون ناقص (لازم 8 أرقام على الأقل). صحّحه أو امسحه وسيبه فاضي.', 'err', 'cphone');
+  var noPhone = !cod && paid < t && phDigits < 8;
+  openModal('<h2>راجع الفاتورة قبل الحفظ</h2>' + S.cart.map(function (l) { return '<div class="row"><div>' + esc(l.name) + ' × ' + l.qty + '</div><b>' + money(lineTotal(l)) + '</b></div>'; }).join('') +
+    '<div class="kpi"><span>الإجمالي</span><b>' + money(t) + ' ج.م</b></div>' +
+    (online ? '<div class="kpi"><span>شحن العميل / أجرة الشركة</span><b>' + money(Number(a.online.custShip) || 0) + ' / ' + money(Number(a.online.fee) || 0) + '</b></div>' : '') +
+    '<div class="kpi"><span>' + (cod ? 'الدفع' : 'المدفوع') + '</span><b>' + (cod ? 'عند الاستلام' : money(paid) + (a.payMethod ? ' (' + esc(a.payMethod) + ')' : '')) + '</b></div>' +
+    (paid < t && !cod ? '<div class="msg warn">متبقي على العميل ' + money(t - paid) + ' ج.م (آجل) — ' + esc(a.customerName) + '</div>' : '') +
+    (S.sameAs ? '<div class="msg ok">الفاتورة دي هتتضاف على حسابه القديم.</div>' : '') + (noPhone && !S.sameAs ? '<div class="msg warn">⚠ مفيش رقم تليفون للعميل. هتقدر تكمل، لكن مش هتقدر تبعت له تذكير واتساب. تقدر تضيف الرقم بعدين من «ديون العملاء ← إضافة رقم».</div>' : '') +
+    '<div id="revMsg"></div><div class="grid" style="margin-top:10px"><button class="sec" onclick="closeModal()">رجوع</button><button class="ok" id="confBtn" onclick="saveSale()">تأكيد وحفظ</button></div>');
+}
+function saveSale() {
+  guard('confBtn', function (done) {
+    var cartCopy = S.cart.slice();
+    call('submitSale', saleArgs()).then(function (r) {
+      r.date = r.date || localDate(); r.by = S.user.name; S.lastSale = r;
+      done(); cartCopy.forEach(function (l) { bumpStock(l.code, -l.qty); }); S.cart = []; S.cust = {}; clearDraft(); S.lastDone = { invoice: r.invoice, ts: Date.now() }; closeModal(); beep('ok');
+      viewDone(r); bgRefresh();
+    }).catch(function (e) { done(); setMsg('revMsg', e.message, 'err'); });
+  });
+}
+function viewDone(r) {
+  setView('done');
+  var text = 'فاتورة رقم ' + r.invoice + ' - ' + (S.boot.store || '') + '\n' + r.lines.map(function (l) { return '• ' + l.name + ' × ' + l.qty + ' = ' + money(l.qty * l.price - l.disc); }).join('\n') +
+    '\nالإجمالي: ' + money(r.total) + ' ج.م' + (r.credit ? '\nالمدفوع: ' + money(r.paid) + '\nالمتبقي: ' + money(r.remaining) : '') + '\nشكراً لتعاملكم معنا';
+  $('main').innerHTML = '<div class="card center"><div class="check">✔</div><h2>تم الحفظ</h2><div class="tot">فاتورة رقم ' + esc(r.invoice) + '</div><p>الإجمالي: <b>' + money(r.total) + '</b> ج.م</p>' +
+    (r.credit ? '<div class="msg warn">بيع آجل: المدفوع ' + money(r.paid) + ' والمتبقي ' + money(r.remaining) + ' ج.م (اتسجل في الديون)' + (r.noPhone ? '<br>⚠ مفيش رقم تليفون: مش هتقدر تبعت تذكير واتساب' : '') + '</div>' : '') +
+    '<a href="' + esc(waUrl(r.phone, text)) + '" target="_blank"><button class="big sec" style="margin-bottom:10px">' + (r.phone ? 'إرسال الفاتورة للعميل واتساب' : 'إرسال الفاتورة واتساب') + '</button></a>' +
+    '<button class="big sec" style="margin-bottom:10px" onclick="printSale()">🖨 طباعة الإيصال</button><button class="big" onclick="viewSale(' + (S.mode === 'online') + ')">فاتورة جديدة</button>' +
+    '<div class="grid" style="margin-top:10px"><button class="sec" onclick="viewHome()">الرئيسية</button><button class="bad" id="undoBtn" onclick="undoLast()">تراجع عن الفاتورة</button></div><div id="doneMsg"></div></div>';
+}
+function undoLast() {
+  askText('تلغي آخر فاتورة سجلتها؟', 'متاح لمدة ' + S.boot.flags.undoMin + ' دقيقة', 'اكتب سبب التراجع', 'تراجع', function (why) {
+    guard('undoBtn', function (done) {
+      call('undoLast', { reason: why }).then(function (r) { done(); refresh(function () { $('main').innerHTML = '<div class="card center"><h2>تم إلغاء الفاتورة ' + esc(r.invoice) + '</h2>' + (r.refund ? '<div class="msg warn">ارجع للعميل المقدم: ' + money(r.refund) + ' ج.م</div>' : '') + '<button class="big" onclick="viewHome()">الرئيسية</button></div>'; }); })
+        .catch(function (e) { done(); setMsg('doneMsg', e.message, 'err'); });
+    });
+  });
+}
+
+// ---------- ديون العملاء (مجمّعة بالعميل) ----------
+function viewDebtors() {
+  setView('debt');
+  $('main').innerHTML = back() + '<div class="card"><h2>ديون العملاء</h2><input id="cq" placeholder="' + (isOM() ? 'فلتر بالاسم أو التليفون أو رقم الفاتورة...' : 'اكتب 3 حروف أو أرقام من اسم العميل أو تليفونه') + '"><button class="big" style="margin-top:8px" onclick="loadDebtors()">بحث</button><div id="custMsg"></div></div><div id="custRes"><div class="card center mut">' + (isOM() ? 'جاري التحميل...' : 'اكتب اسم العميل أو تليفونه وادوس بحث') + '</div></div>';
+  $('cq').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadDebtors(); });
+  if (isOM()) { var dt = null; $('cq').addEventListener('input', function () { renderDebtors(); clearTimeout(dt); dt = setTimeout(loadDebtors, 350); }); loadDebtors(); }
+}
+function loadDebtors() {
+  var q = normDigits($('cq').value).trim();
+  if (!isOM() && q.length < 3) return setMsg('custMsg', 'اكتب 3 حروف أو أرقام على الأقل', 'err');
+  setMsg('custMsg', '');
+  var my = S.debtSeq = (S.debtSeq || 0) + 1;
+  call('listDebtors', { query: isOM() ? '' : q }).then(function (r) { if (my !== S.debtSeq) return; S.debts = r; renderDebtors(); }).catch(function (e) { if (my === S.debtSeq) setMsg('custMsg', e.message, 'err'); });
+}
+function renderDebtors() {
+  var q = normDigits(($('cq') ? $('cq').value : '')).trim().toLowerCase(), r = S.debts; if (!r) return;
+  var byNo = /^[1-9]\d{0,5}$/.test(q), list = [];
+  r.customers.forEach(function (c, ci) {
+    var ok = !isOM() || !q || (byNo ? c.invoices.some(function (v) { return String(v.invoice) === q; }) : (c.name.toLowerCase().indexOf(q) >= 0 || c.phone.indexOf(q) >= 0));
+    if (ok) list.push({ c: c, ci: ci });
+  });
+  if (!list.length) { $('custRes').innerHTML = '<div class="card center mut">' + (r.customers.length ? 'مفيش نتيجة' : (isOM() ? 'مفيش حد عليه فلوس 🎉' : 'مفيش نتيجة مطابقة')) + '</div>'; return; }
+  var tot = 0; list.forEach(function (x) { tot += x.c.total; });
+  $('custRes').innerHTML = (isOM() ? '<div class="card"><div class="kpi"><span>' + (q ? 'إجمالي النتيجة' : 'إجمالي اللي عند العملاء') + ' (' + list.length + ' عميل)</span><b>' + money(tot) + ' ج.م</b></div></div>' : '') + list.map(function (x) {
+    var c = x.c, ci = x.ci, canWa = c.phone && String(c.phone).indexOf('*') < 0;
+    return '<div class="card"><div class="row"><div><b>' + esc(c.name || 'بدون اسم') + '</b><div class="mut">' + (c.phone ? esc(c.phone) + ' • ' : '') + c.invoices.length + ' فاتورة</div></div>' +
+      '<div class="center"><div class="tot">' + money(c.total) + '</div><div class="mut">ج.م عليه</div></div></div>' +
+      '<div class="chips"><button class="ok sm" onclick="payAll(' + ci + ')">💵 ادفع حسابه كله</button>' +
+      (!c.phone ? '<button class="sec sm" onclick="addPhone(' + ci + ')">📞 إضافة رقم</button>' : '') +
+      (canWa ? '<a href="' + esc(waUrl(c.phone, 'أهلاً ' + c.name + '، إجمالي المتبقي عليك ' + money(c.total) + ' جنيه (فواتير: ' + c.invoices.map(function (v) { return v.invoice; }).join('، ') + '). شكراً لتعاملك مع ' + (S.boot.store || ''))) + '" target="_blank"><button class="sec sm">تذكير واتساب</button></a>' : '') + '</div>' +
+      '<details><summary class="mut">تفاصيل الفواتير</summary>' + c.invoices.map(function (v, ii) {
+        return '<div class="row"><div><b>فاتورة ' + esc(v.invoice) + '</b><div class="mut">' + esc(v.date) + ' • الإجمالي ' + money(v.net) + ' • اتدفع ' + money(v.paid) + '</div></div>' +
+          '<div class="center"><div class="badtxt">' + money(v.remaining) + '</div><button class="sec sm" onclick="payOne(' + ci + ',' + ii + ')">دفعة</button></div></div>';
+      }).join('') + '</details></div>';
+  }).join('');
+}
+function allocPreview(c, amount) {
+  var left = amount, out = [];
+  c.invoices.forEach(function (v) { if (left < 0.005) return; var t = Math.min(v.remaining, left); t = Math.round(t * 100) / 100; left = Math.round((left - t) * 100) / 100; out.push({ invoice: v.invoice, paid: t, remaining: Math.round((v.remaining - t) * 100) / 100 }); });
+  return out;
+}
+function payAll(ci) {
+  var c = S.debts.customers[ci];
+  openModal('<h2>حساب ' + esc(c.name) + '</h2><div class="kpi"><span>إجمالي اللي عليه</span><b>' + money(c.total) + ' ج.م</b></div>' +
+    '<label>المبلغ اللي هيدفعه</label><input id="pamt" type="text" inputmode="decimal" value="' + fromP(c.total) + '" oninput="allocShow(' + ci + ')">' +
+    '<div id="alloc" class="mut" style="margin:8px 0"></div><label>طريقة الدفع</label><select id="pmeth">' + opt(payList()) + '</select><label>ملاحظة (اختياري)</label><input id="pnote"><div id="payMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="payBtn" onclick="savePayAll(' + ci + ')">تأكيد الدفع</button>');
+  allocShow(ci);
+}
+function addPhone(ci) {
+  var c = S.debts.customers[ci], v = c.invoices[0];
+  openModal('<h2>إضافة تليفون لحساب ' + esc(c.name) + '</h2><div class="mut">من غير رقم مفيش تذكير واتساب. الرقم بيتسجّل على ' + (c.invoices.length > 1 ? 'كل فواتير الحساب (' + c.invoices.length + ')' : 'الفاتورة ' + esc(v.invoice)) + ' من غير ما يغيّر أي مبلغ.</div>' +
+    '<label>رقم التليفون</label><input id="aph" type="tel" inputmode="tel"><div id="phMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="phBtn" onclick="saveAddPhone(' + ci + ')">حفظ الرقم</button>');
+}
+function saveAddPhone(ci) {
+  var c = S.debts.customers[ci], v = c.invoices[0];
+  guard('phBtn', function (done) {
+    call('addInvoicePhone', { invoice: v.invoice, phone: $('aph').value, all: true }).then(function () {
+      done(); closeModal(); beep('ok'); viewDebtors(); setTimeout(function () { setMsg('custMsg', 'اتسجل الرقم على حساب ' + esc(c.name) + '. دلوقتي تقدر تبعت تذكير واتساب.', 'ok'); }, 500);
+    }).catch(function (e) { done(); setMsg('phMsg', e.message, 'err'); });
+  });
+}
+function allocShow(ci) {
+  var c = S.debts.customers[ci], a = toP($('pamt').value) || 0;
+  $('alloc').innerHTML = a > c.total ? '<span class="badtxt">المبلغ أكبر من إجمالي حسابه</span>' : (a > 0 ? 'هيتوزع على الأقدم الأول:<br>' + allocPreview(c, a).map(function (x) { return '• فاتورة ' + esc(x.invoice) + ': ' + money(x.paid) + (x.remaining > 0 ? ' (يفضل ' + money(x.remaining) + ')' : ' ✔ اتقفلت'); }).join('<br>') : '');
+}
+function savePayAll(ci) {
+  var c = S.debts.customers[ci];
+  guard('payBtn', function (done) {
+    var amt = toP($('pamt').value);
+    if (amt === null || amt <= 0) return done() || setMsg('payMsg', 'اكتب مبلغ صحيح أكبر من صفر', 'err');
+    if (amt > c.total) return done() || setMsg('payMsg', 'المبلغ أكبر من إجمالي حسابه (' + money(c.total) + ' ج.م)', 'err');
+    call('payCustomer', { key: c.key, amount: amt, method: $('pmeth').value, note: $('pnote').value }).then(function (r) {
+      done(); closeModal(); beep('ok'); viewDebtors(); setTimeout(function () { setMsg('custMsg', 'اتسجل دفع ' + esc(r.name) + '. المتبقي على حسابه: ' + money(r.remaining), 'ok'); }, 500);
+    }).catch(function (e) { done(); setMsg('payMsg', e.message, 'err'); });
+  });
+}
+function payOne(ci, ii) {
+  var c = S.debts.customers[ci], v = c.invoices[ii]; S.payTarget = v;
+  openModal('<h2>دفعة على فاتورة ' + esc(v.invoice) + '</h2><div class="mut">' + esc(c.name) + ' • المتبقي ' + money(v.remaining) + '</div><label>المبلغ</label><input id="pamt" type="text" inputmode="decimal" value="' + fromP(v.remaining) + '">' +
+    '<label>طريقة الدفع</label><select id="pmeth">' + opt(payList()) + '</select><label>ملاحظة (اختياري)</label><input id="pnote"><div id="payMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="payBtn" onclick="savePayOne()">تسجيل الدفعة</button>');
+}
+function savePayOne() {
+  var v = S.payTarget;
+  guard('payBtn', function (done) {
+    var amt = toP($('pamt').value);
+    if (amt === null || amt <= 0) return done() || setMsg('payMsg', 'اكتب مبلغ صحيح أكبر من صفر', 'err');
+    if (amt > v.remaining) return done() || setMsg('payMsg', 'المبلغ أكبر من المتبقي على الفاتورة (' + money(v.remaining) + ' ج.م)', 'err');
+    call('addPayment', { invoice: v.invoice, amount: amt, method: $('pmeth').value, note: $('pnote').value }).then(function (r) {
+      done(); closeModal(); beep('ok'); viewDebtors(); setTimeout(function () { setMsg('custMsg', 'اتسجلت الدفعة. المتبقي على الفاتورة: ' + money(r.remaining), 'ok'); }, 500);
+    }).catch(function (e) { done(); setMsg('payMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- فواتير وعملاء ----------
+function viewInvoices() {
+  setView('inv');
+  $('main').innerHTML = back() + '<div class="card"><h2>فواتير وعملاء</h2><label>رقم الفاتورة (بدون صفر في الأول) أو اسم العميل أو تليفونه</label><input id="iq" placeholder="مثال: 125 أو أحمد أو 01001234567">' +
+    '<button class="big" style="margin-top:8px" onclick="searchInvoices()">بحث</button><div id="invMsg"></div></div><div id="invRes"></div>';
+  $('iq').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchInvoices(); });
+}
+function searchInvoices() {
+  setMsg('invMsg', 'جاري البحث...', 'ok');
+  call('findInvoices', { query: $('iq').value }).then(function (r) {
+    setMsg('invMsg', r.items.length ? '' : 'مفيش فواتير مطابقة', r.items.length ? 'ok' : 'warn'); S.invItems = r.items;
+    $('invRes').innerHTML = r.items.map(function (v, i) {
+      return '<div class="card"><div class="row"><div><b>فاتورة ' + esc(v.invoice) + '</b><div class="mut">' + esc(v.date) + ' • ' + esc(v.channel) + ' • ' + esc(v.payMethod) + '</div>' +
+        '<div class="mut">' + esc(v.name || 'بدون اسم') + (v.phone ? ' • ' + esc(v.phone) : '') + (v.by ? ' • ' + esc(v.by) : '') + '</div></div><div class="tot" style="font-size:17px">' + money(v.total) + '</div></div>' +
+        v.items.map(function (x) { return '<div class="mut">• ' + esc(x.name) + ' × ' + x.qty + ' = ' + money(x.amount) + '</div>'; }).join('') +
+        '<div class="chips" style="margin-top:8px">' + (isOM() ? '<button class="sec sm" onclick="viewEditInvoice(' + v.invoice + ')">تعديل / إلغاء</button>' : '') +
+        (canReturn() ? '<button class="sec sm" onclick="viewReturn(' + v.invoice + ')">مرتجع</button>' : '') +
+        '<button class="sec sm" onclick="printInv(' + i + ')">🖨 طباعة</button><a href="' + esc(waUrl(v.phone, 'فاتورة رقم ' + v.invoice + ' - ' + (S.boot.store || '') + '\n' + v.items.map(function (x) { return '• ' + x.name + ' × ' + x.qty + ' = ' + money(x.amount); }).join('\n') + '\nالإجمالي: ' + money(v.total) + ' ج.م')) + '" target="_blank"><button class="sec sm">واتساب</button></a></div></div>';
+    }).join('') + (r.more ? '<div class="mut center">فيه نتايج أكتر، ضيّق البحث</div>' : '');
+  }).catch(function (e) { setMsg('invMsg', e.message, 'err'); });
+}
+
+// ---------- تعديل / إلغاء فاتورة ----------
+function viewEditInvoice(inv) {
+  setView('edit'); $('main').innerHTML = back() + '<div class="card"><h2>تعديل فاتورة ' + esc(inv) + '</h2><div id="editBody">جاري التحميل...</div></div>';
+  call('lookupInvoice', { invoice: inv }).then(function (d) {
+    S.edit = { invoice: d.invoice, lines: d.rows.map(function (r) { return { code: r.code, name: r.name, qty: r.qty, price: r.price, discount: r.discount }; }) };
+    renderEdit(d);
+  }).catch(function (e) { $('editBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function renderEdit(d) {
+  var e = S.edit;
+  $('editBody').innerHTML = '<div class="mut">' + esc(d ? d.date + ' • ' + d.channel + ' • ' + d.payMethod + ' • ' + (d.name || '') : '') + '</div>' + e.lines.map(function (l, i) {
+    return '<div class="row"><div><div>' + esc(l.name) + '</div><div class="grid3" style="margin-top:6px"><div><div class="mut">كمية</div><input type="text" inputmode="numeric" value="' + l.qty + '" oninput="var v=toInt(this.value);S.edit.lines[' + i + '].qty=(v===null?0:v)"></div>' +
+      '<div><div class="mut">سعر</div><input type="text" inputmode="decimal" value="' + fromP(l.price) + '" ' + (isOwner() ? '' : 'disabled') + ' oninput="var v=toP(this.value);S.edit.lines[' + i + '].price=(v===null?0:v)"></div>' +
+      '<div><div class="mut">خصم</div><input type="text" inputmode="decimal" value="' + (l.discount ? fromP(l.discount) : '') + '" oninput="var v=toP(this.value);S.edit.lines[' + i + '].discount=(v===null?0:v)"></div></div></div>' +
+      '<button class="bad sm" onclick="S.edit.lines.splice(' + i + ',1);renderEdit()">حذف</button></div>';
+  }).join('') + '<label>إضافة صنف</label><input id="eq" placeholder="ابحث..." oninput="editSearch()"><div id="eres"></div><label>سبب التعديل</label><input id="ereason" placeholder="مثال: تصحيح كمية"><div id="editMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="editBtn" onclick="saveEdit()">حفظ التعديل</button>' +
+    '<button class="big bad" id="cancelBtn" style="margin-top:10px" onclick="cancelInv()">إلغاء الفاتورة بالكامل</button>';
+}
+function editSearch() { $('eres').innerHTML = $('eq').value.trim() ? resHtml(findProducts($('eq').value), 'editAdd') : ''; }
+function editAdd(code) {
+  var p = S.boot.products.filter(function (x) { return x.code === code; })[0]; if (!p) return;
+  S.edit.lines.push({ code: p.code, name: pname(p), qty: 1, price: p.price, discount: 0 }); renderEdit();
+}
+function saveEdit() {
+  guard('editBtn', function (done) {
+    call('editInvoice', { invoice: S.edit.invoice, reason: ($('ereason') ? $('ereason').value : ''), lines: S.edit.lines.map(function (l) { return { code: l.code, qty: l.qty, price: l.price, discount: l.discount }; }) }).then(function (r) {
+      done(); refresh(function () { $('main').innerHTML = '<div class="card center"><h2>✔ اتعدلت الفاتورة ' + esc(r.oldInvoice) + '</h2><div class="msg warn">اتسجلت فاتورة جديدة بدلها برقم <b>' + esc(r.invoice) + '</b> (القديمة ظاهرة كمستبدلة في السجل)</div><p>الإجمالي الجديد: <b>' + money(r.total) + '</b></p><button class="big" onclick="viewHome()">الرئيسية</button></div>'; });
+    }).catch(function (e) { done(); setMsg('editMsg', e.message, 'err'); });
+  });
+}
+function cancelInv() {
+  askText('تلغي الفاتورة ' + S.edit.invoice + ' بالكامل؟', 'الصنف هيرجع للمخزون.', 'اكتب سبب الإلغاء (مطلوب)', 'إلغاء الفاتورة', function (why) {
+    guard('cancelBtn', function (done) {
+      call('cancelInvoice', { invoice: S.edit.invoice, reason: why }).then(function (r) {
+        done(); refresh(function () { $('main').innerHTML = '<div class="card center"><h2>اتلغت الفاتورة ' + esc(r.invoice) + '</h2>' + (r.refund ? '<div class="msg warn">ارجع للعميل المقدم: ' + money(r.refund) + ' ج.م</div>' : '') + '<button class="big" onclick="viewHome()">الرئيسية</button></div>'; });
+      }).catch(function (e) { done(); setMsg('editMsg', e.message, 'err'); });
+    });
+  });
+}
+
+// ---------- المرتجعات ----------
+function viewReturn(inv) {
+  setView('ret'); var L = S.boot.lists;
+  $('main').innerHTML = back() + '<div class="card"><h2>مرتجع</h2><label>رقم الفاتورة الأصلية</label><input id="rinv" type="text" inputmode="numeric" value="' + esc(inv || '') + '">' +
+    '<button class="big" style="margin-top:8px" onclick="loadInvoice()">عرض الفاتورة</button><div id="retMsg"></div></div><div id="retBody"></div>';
+  if (inv) loadInvoice();
+}
+function loadInvoice() {
+  setMsg('retMsg', 'جاري التحميل...', 'ok');
+  call('lookupInvoice', { invoice: $('rinv').value, forReturn: true }).then(function (r) {
+    setMsg('retMsg', ''); S.retInv = r; var L = S.boot.lists;
+    $('retBody').innerHTML = '<div class="card"><h2>فاتورة ' + esc(r.invoice) + '</h2>' + r.lines.map(function (l, i) {
+      return '<div class="row"><div><div>' + esc(l.name) + '</div><div class="mut">اتباع ' + l.sold + ' • رجع قبل كده ' + l.returned + ' • سعر الوحدة ' + money(l.unit) + '</div></div>' +
+        (l.left > 0 ? '<div style="width:92px"><input type="text" inputmode="numeric" min="0" max="' + l.left + '" placeholder="الكمية" id="rq' + i + '"><label style="margin:4px 0 0"><input type="checkbox" id="rs' + i + '" checked style="width:auto"> ' + (isOM() ? 'سليم (يرجع للمخزون)' : 'سليم (بعد اعتماد المدير)') + '</label></div>' : '<span class="mut">اترجع كله</span>') + '</div>';
+    }).join('') + '<label>نوع المرتجع</label><select id="rtype" onchange="$(\'rmbox\').classList.toggle(\'hide\', this.value !== \'استرجاع فلوس\')">' + opt(L.returnTypes) + '</select><div id="rmbox" class="hide"><label>طريقة رد الفلوس (لو فيه مبلغ يتردّ)</label><select id="rmeth">' + opt(payList(), false) + '</select></div><label>السبب</label><select id="rreason">' + opt(L.reasons) + '</select><div id="retMsg2"></div>' +
+      '<button class="big ok" style="margin-top:10px" id="retBtn" onclick="saveReturn()">تسجيل المرتجع</button></div>';
+  }).catch(function (e) { setMsg('retMsg', e.message, 'err'); $('retBody').innerHTML = ''; });
+}
+function saveReturn() {
+  var items = [];
+  S.retInv.lines.forEach(function (l, i) {
+    var q = $('rq' + i); if (!q) return;
+    var v = toInt(q.value); if (v === null || v <= 0) return;
+    if (v > l.left) v = l.left;             // مينفعش ترجع أكتر من اللي متبقي من السطر
+    items.push({ code: l.code, qty: v, toStock: $('rs' + i).checked });
+  });
+  if (!items.length) return setMsg('retMsg2', 'اكتب كمية مرتجع في سطر واحد على الأقل (من غير ما تزيد عن المتبقي)', 'err');
+  guard('retBtn', function (done) {
+    var rtype = $('rtype').value;
+    call('submitReturn', { invoice: S.retInv.invoice, items: items, type: rtype, reason: $('rreason').value, refundMethod: ($('rmeth') ? $('rmeth').value : '') }).then(function (r) {
+      done(); bgRefresh(); $('main').innerHTML = '<div class="card center"><h2>✔ تم تسجيل المرتجع</h2><p>قيمة المرتجع: <b>' + money(r.value) + '</b> ج.م</p>' + (r.refund > 0 && rtype !== 'استبدال' ? '<div class="msg warn">ارجع للعميل نقدًا: <b>' + money(r.refund) + '</b> ج.م' + (r.refundMethod ? ' (' + esc(r.refundMethod) + ')' : '') + '</div>' : (r.uncollected ? '<div class="msg ok">الطلب ده لسه ما اتسلمش، فالعميل ما دفعش حاجة ومفيش فلوس تتردّ.</div>' : (rtype === 'استرجاع فلوس' ? '<div class="msg ok">اتخصم من الدين المتبقي على العميل، مفيش فلوس تتردّ.</div>' : ''))) + (r.pendingRestock ? '<div class="msg warn">القطع اللي اخترتها "سليم" مستنية اعتماد المدير قبل ما ترجع للمخزون.</div>' : '') +
+        (rtype === 'استبدال' ? '<div class="msg warn">ده استبدال. القطعة اللي رجعت قيمتها ' + money(r.value) + ' ج.م، ومتردّش للعميل فلوس دلوقتي. سجّل الصنف الجديد كفاتورة بيع جديدة <b>بسعره الكامل وبطريقة دفع كاش</b>. وبعدها: لو الصنف الجديد <b>أغلى</b> من ' + money(r.value) + ' خد من العميل الفرق، ولو <b>أرخص</b> ارجع للعميل الفرق من الدرج. كده قفل اليومية بيظبط.</div><button class="big ok" style="margin-bottom:10px" onclick="viewSale(false)">🛒 سجّل البيع الجديد</button>' : '') +
+        '<button class="big" onclick="viewHome()">الرئيسية</button></div>';
+    }).catch(function (e) { done(); setMsg('retMsg2', e.message, 'err'); });
+  });
+}
+
+// ---------- مرتجعات تنتظر اعتماد المدير ----------
+function viewPending() {
+  setView('pend'); $('main').innerHTML = back() + '<div class="card"><h2>مرتجعات تنتظر الاعتماد</h2><div class="mut">قطع الكاشير اللي قال عليها "سليم": اعتمد رجوعها للمخزون أو اعتبرها تالف.</div><div id="pendMsg"></div></div><div id="pendBody"><div class="card center mut">جاري التحميل...</div></div>';
+  call('listPendingReturns').then(function (r) {
+    S.pend = r.items;
+    $('pendBody').innerHTML = r.items.length ? r.items.map(function (x, i) {
+      return '<div class="card"><div class="row"><div><b>' + esc(x.name) + ' × ' + esc(x.qty) + '</b><div class="mut">فاتورة ' + esc(x.invoice) + ' • ' + esc(x.date) + ' • ' + esc(x.by) + '</div><div class="mut">' + esc(x.reason) + '</div></div></div>' +
+        '<div class="grid"><button class="ok sm" onclick="decidePend(' + i + ',\'restock\')">رجّعه للمخزون</button><button class="bad sm" onclick="decidePend(' + i + ',\'damaged\')">تالف</button></div></div>';
+    }).join('') : '<div class="card center mut">مفيش مرتجعات معلّقة ✔</div>';
+  }).catch(function (e) { setMsg('pendMsg', e.message, 'err'); });
+}
+function decidePend(i, dec) {
+  var x = S.pend[i]; if (!x || S.busy) return; S.busy = true;
+  document.querySelectorAll('#pendBody button').forEach(function (b) { b.disabled = true; });
+  call('restockReturn', { invoice: x.invoice, code: x.code, decision: dec }).then(function () { S.busy = false; bgRefresh(); viewPending(); })
+    .catch(function (e) { S.busy = false; document.querySelectorAll('#pendBody button').forEach(function (b) { b.disabled = false; }); setMsg('pendMsg', e.message, 'err'); });
+}
+
+// ---------- المخزون ----------
+function viewInventory(filter) {
+  setView('invn'); S.invFilter = filter === 'alert' ? 'alert' : 'all';
+  $('main').innerHTML = back() + '<div class="card"><h2>المخزون</h2><input id="iq2" placeholder="ابحث بالاسم أو الكود..." oninput="S.invCap=80;renderInventory()"><div class="chips">' +
+    '<span class="chip on" id="f_all" onclick="setInvFilter(\'all\')">الكل</span><span class="chip" id="f_alert" onclick="setInvFilter(\'alert\')">⚠ نواقص</span></div>' +
+    '<div class="mut">«نواقص» = الصنف خلص، أو متاح منه ' + esc(S.boot.defaultThreshold) + ' قطع أو أقل (الحد الافتراضي من الإعدادات)، أو مخزونه سالب. تقدر تحدد حد مختلف لكل صنف من «تعديل الصنف».</div><div id="invList">جاري التحميل...</div></div>';
+  call('listInventory').then(function (r) { S.inv = r.items; setInvFilter(S.invFilter); }).catch(function (e) { $('invList').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function invMore() { S.invCap = (S.invCap || 80) + 80; renderInventory(); }
+function setInvFilter(f) { S.invCap = 80; S.invFilter = f; ['all', 'alert'].forEach(function (k) { if ($('f_' + k)) $('f_' + k).classList.toggle('on', k === f); }); renderInventory(); }
+function renderInventory() {
+  if (!S.inv) return; var q = $('iq2') ? $('iq2').value : '';
+  var all = S.inv.filter(function (p) { return (!q || matches(p, q)) && (S.invFilter !== 'alert' || p.avail <= 0 || p.status === 'قارب على النفاد' || String(p.status).charAt(0) === '⚠'); });
+  var cap = S.invCap || 80, list = all.slice(0, cap);
+  $('invList').innerHTML = (list.length ? list.map(function (p) {
+    return '<div class="res" data-code="' + esc(p.code) + '" onclick="itemModal(this.dataset.code)">' + thumb(p) + '<div style="flex:1;min-width:0"><div>' + esc(pname(p)) + '</div><div class="mut">' + esc(p.code) + (p.barcode ? ' • ' + esc(p.barcode) : '') + '</div></div>' +
+      '<div class="center"><div class="' + (p.avail <= 0 || p.status === 'قارب على النفاد' ? 'badtxt' : 'oktxt') + '"><b>' + p.avail + '</b></div><div class="mut">' + esc(p.status) + '</div></div></div>';
+  }).join('') : '<div class="mut center">مفيش أصناف</div>') + (all.length > list.length ? '<div class="mut center" style="margin-top:8px">معروض ' + list.length + ' من ' + all.length + '</div><button class="big sec" style="margin-top:6px" onclick="invMore()">شوف المزيد (' + (all.length - list.length) + ')</button>' : '');
+}
+function itemModal(code) {
+  var p = S.inv.filter(function (x) { return x.code === code; })[0]; if (!p) return;
+  var cost = isOwner() ? '<div class="kpi"><span>سعر التكلفة</span><b>' + money(p.cost) + '</b></div>' : '';
+  openModal('<h2>' + esc(pname(p)) + '</h2>' + (p.photo ? '<img src="' + esc(photoSrc(p)) + '" style="width:100%;border-radius:10px;margin-bottom:8px" alt="">' : '') +
+    '<div class="kpi"><span>الكود</span><b>' + esc(p.code) + '</b></div>' + (p.barcode ? '<div class="kpi"><span>الباركود</span><b>' + esc(p.barcode) + '</b></div>' : '') +
+    '<div class="kpi"><span>سعر البيع</span><b>' + money(p.price) + '</b></div>' + cost + '<div class="kpi"><span>المتاح</span><b>' + p.avail + ' (' + esc(p.status) + ')</b></div><div id="itemMsg"></div>' +
+    (isOM() ? '<button class="big sec" style="margin-top:10px" data-code="' + esc(p.code) + '" onclick="pickPhoto(this.dataset.code)">📷 صورة المنتج</button>' : '') +
+    (isOwner() ? '<button class="big sec" style="margin-top:8px" data-code="' + esc(p.code) + '" onclick="viewProduct(this.dataset.code)">✏️ تعديل الصنف</button>' : ''));
+}
+function pickPhoto(code) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function () {
+    var f = inp.files[0]; if (!f) return; setMsg('itemMsg', 'جاري تجهيز الصورة...', 'ok');
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 700, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL('image/jpeg', 0.7).split(',')[1]; URL.revokeObjectURL(url);
+      call('uploadPhoto', { code: code, data: data }).then(function () { closeModal(); refresh(function () { viewInventory(); }); }).catch(function (e) { setMsg('itemMsg', e.message, 'err'); });
+    };
+    img.onerror = function () { setMsg('itemMsg', 'الصورة مش مقروءة', 'err'); }; img.src = url;
+  };
+  inp.click();
+}
+
+// ---------- صنف جديد / تعديل صنف ----------
+function viewProduct(code) {
+  closeModal(); setView('prod'); var L = S.boot.lists, p = code ? S.boot.products.filter(function (x) { return x.code === code; })[0] : null;
+  var v = function (k) { return p ? esc(p[k] == null ? '' : p[k]) : ''; };
+  $('main').innerHTML = back() + '<div class="card"><h2>' + (p ? 'تعديل صنف' : 'صنف جديد') + '</h2><label>الكود (فريد)</label><input id="pcode" value="' + v('code') + '" ' + (p ? 'disabled' : '') + '>' +
+    '<label>اسم الموديل</label><input id="pmodel" value="' + v('model') + '"><label>النوع</label><select id="ptype"><option value="">بدون</option>' + L.productTypes.map(function (x) { return '<option' + (p && p.type === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
+    '<div class="grid"><div><label>اللون (اختياري)</label><input id="pcolor" value="' + v('color') + '"></div><div><label>المقاس (اختياري)</label><input id="psize" value="' + v('size') + '"></div></div>' +
+    '<div class="grid"><div><label>سعر التكلفة</label><input id="pcost" type="text" inputmode="decimal" value="' + (p && p.cost != null ? fromP(p.cost) : '') + '" ' + (!isOwner() && p ? 'disabled' : '') + '></div><div><label>سعر البيع</label><input id="pprice" type="text" inputmode="decimal" value="' + (p ? fromP(p.price) : '') + '"></div></div>' +
+    '<label>باركود (اختياري)</label><input id="pbar" value="' + v('barcode') + '">' + (p ? '<label>حد التنبيه لهذا الصنف (اختياري — فاضي = الحد الافتراضي ' + esc(S.boot.defaultThreshold) + ')</label><input id="pthr" type="text" inputmode="numeric" value="' + (p.threshold === '' || p.threshold == null ? '' : esc(p.threshold)) + '">' : '<label>رصيد افتتاحي (اختياري)</label><input id="popen" type="text" inputmode="numeric">') +
+    '<div id="prodMsg"></div><button class="big ok" style="margin-top:10px" id="prodBtn" onclick="saveProduct(' + (p ? 'true' : 'false') + ')">حفظ</button></div>';
+}
+function saveProduct(isEdit) {
+  var a = { code: $('pcode').value, model: $('pmodel').value, type: $('ptype').value, color: $('pcolor').value, size: $('psize').value, cost: ($('pcost').value === '' ? '' : toP($('pcost').value)), price: toP($('pprice').value), barcode: $('pbar').value };
+  if (!String(a.code).trim()) return setMsg('prodMsg', 'اكتب كود الصنف', 'err');
+  if (!String(a.model).trim()) return setMsg('prodMsg', 'اكتب اسم الموديل', 'err');
+  if (a.price === null || a.price < 0) return setMsg('prodMsg', 'سعر البيع لازم يكون رقم 0 أو أكتر', 'err');
+  if (a.cost !== '' && (a.cost === null || a.cost < 0)) return setMsg('prodMsg', 'سعر التكلفة لازم يكون رقم 0 أو أكتر', 'err');
+  if (!isEdit) { var op0 = toInt($('popen').value); a.opening = (op0 === null ? '' : op0); if (op0 !== null && op0 < 0) return setMsg('prodMsg', 'الرصيد الافتتاحي لازم يكون 0 أو أكتر', 'err'); }
+  else { var th0 = $('pthr') ? String($('pthr').value).trim() : ''; a.threshold = (th0 === '' ? '' : toInt(th0)); if (a.threshold === null || a.threshold < 0) return setMsg('prodMsg', 'حد التنبيه لازم يكون 0 أو أكتر', 'err'); }
+  guard('prodBtn', function (done) {
+    call(isEdit ? 'editProduct' : 'addProduct', a).then(function () {
+      done();
+      if (isEdit) { var q0 = S.boot.products.filter(function (x) { return x.code === a.code; })[0]; if (q0) { q0.model = a.model; q0.type = a.type; q0.color = a.color; q0.size = a.size; q0.price = Number(a.price); if (a.cost !== '') q0.cost = Number(a.cost); q0.barcode = a.barcode; q0.threshold = a.threshold; indexCatalog(); } }
+      else { S.boot.products.push({ code: a.code.trim(), model: a.model.trim(), type: a.type, color: a.color.trim(), size: a.size.trim(), price: Number(a.price), cost: Number(a.cost), avail: Number(a.opening) || 0, status: '', barcode: a.barcode.trim(), photo: '', threshold: '' }); indexCatalog(); }
+      bgRefresh(); (function (f) { f(); })(function () { $('main').innerHTML = '<div class="card center"><h2>✔ اتحفظ الصنف</h2><button class="big" onclick="viewProduct()">صنف جديد</button><div style="margin-top:10px"><button class="sec" onclick="viewHome()">الرئيسية</button></div></div>'; });
+    }).catch(function (e) { done(); setMsg('prodMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- إضافة أصناف دفعة واحدة ----------
+function viewDead(days) {
+  setView('dead'); days = days || 60;
+  $('main').innerHTML = back() + '<div class="card"><h2>بضاعة راكدة</h2><div class="mut">أصناف ليها رصيد ومتباعتش ومتشترتش من فترة.</div><div class="grid3" style="margin-top:8px">' +
+    [30, 60, 90].map(function (d) { return '<button class="' + (d === days ? '' : 'sec') + '" onclick="viewDead(' + d + ')">' + d + ' يوم</button>'; }).join('') + '</div><div id="deadBody" class="mut" style="margin-top:8px">جاري التحميل...</div></div>';
+  call('getDeadStock', { days: days }).then(function (r) {
+    var h = '<div class="kpi"><span>عدد الأصناف الراكدة</span><b>' + r.count + '</b></div>' + (r.valueCost != null ? '<div class="kpi"><span>قيمتها بالتكلفة</span><b>' + money(r.valueCost) + ' ج.م</b></div>' : '');
+    h += r.items.length ? r.items.map(function (x) {
+      return '<div class="row"><div><b>' + esc(x.name) + '</b><div class="mut">' + esc(x.code) + ' • رصيد ' + x.avail + ' • ' + (x.last ? 'آخر حركة من ' + x.days + ' يوم' : 'ماتحركش أبدًا') + (x.value != null ? ' • ' + money(x.value) + ' ج.م' : '') + '</div></div></div>';
+    }).join('') : '<div class="mut center">مفيش بضاعة راكدة 🎉</div>';
+    if (r.count > r.items.length) h += '<div class="mut">معروض أول ' + r.items.length + ' بس</div>';
+    $('deadBody').innerHTML = h;
+  }).catch(function (e) { $('deadBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function viewBulk() {
+  setView('bulk'); S.bulkMode = 'var'; var L = S.boot.lists;
+  $('main').innerHTML = back() + '<div class="card"><h2>إضافة أصناف دفعة واحدة</h2>' +
+    '<div class="grid"><button id="bk_var" onclick="bulkMode(\'var\')">موديل بمقاسات وألوان</button><button id="bk_xl" class="sec" onclick="bulkMode(\'xl\')">لصق من إكسل</button></div>' +
+    '<div id="bulkVar"><label>كود الموديل (بيبدأ بيه كل كود)</label><input id="bkcode" placeholder="مثال: M1" oninput="bulkPreview()">' +
+    '<label>اسم الموديل</label><input id="bkmodel"><label>النوع</label><select id="bktype"><option value="">بدون</option>' + L.productTypes.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
+    '<div class="grid"><div><label>سعر التكلفة</label><input id="bkcost" type="text" inputmode="decimal"></div><div><label>سعر البيع</label><input id="bkprice" type="text" inputmode="decimal"></div></div>' +
+    '<label>الألوان (افصل بينهم بفاصلة، أو سيبه فاضي)</label><input id="bkcolors" placeholder="أسود، أبيض" oninput="bulkPreview()">' +
+    '<label>المقاسات (افصل بينهم بفاصلة، أو سيبه فاضي)</label><input id="bksizes" placeholder="S، M، L، XL" oninput="bulkPreview()">' +
+    '<label>رصيد افتتاحي لكل صنف (اختياري)</label><input id="bkopen" type="text" inputmode="numeric"></div>' +
+    '<div id="bulkXl" class="hide"><div class="mut">انسخ الصفوف من إكسل والصقها هنا. الأعمدة بالترتيب: الكود، الموديل، النوع، اللون، المقاس، التكلفة، البيع، الرصيد، الباركود (آخر 3 اختياريين). السطر الأول ممكن يكون عناوين.</div><textarea id="bkpaste" rows="8" oninput="bulkPreview()" style="width:100%"></textarea></div>' +
+    '<div id="bkPrev" class="mut" style="margin-top:8px"></div><div id="bulkMsg"></div><button class="big ok" style="margin-top:10px" id="bulkBtn" onclick="saveBulk()">حفظ الأصناف</button></div>';
+}
+function bulkMode(m) {
+  S.bulkMode = m; $('bulkVar').classList.toggle('hide', m !== 'var'); $('bulkXl').classList.toggle('hide', m !== 'xl');
+  $('bk_var').className = m === 'var' ? '' : 'sec'; $('bk_xl').className = m === 'xl' ? '' : 'sec'; bulkPreview();
+}
+function splitList(t) { return String(t || '').split(/[,،\n]/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
+function bulkItems() {
+  if (S.bulkMode === 'xl') {
+    var rows = String($('bkpaste').value || '').split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) { return l.indexOf('\t') >= 0 ? l.split('\t') : l.split(','); });
+    if (rows.length && /^(الكود|code)$/i.test(String(rows[0][0]).trim())) rows.shift();
+    return rows.map(function (c) { var op1 = toInt(c[7]); return { code: c[0], model: c[1], type: c[2], color: c[3], size: c[4], cost: toP(c[5]), price: toP(c[6]), opening: (op1 === null ? '' : op1), barcode: c[8] }; });
+  }
+  var base = $('bkcode').value.trim(), cols = splitList($('bkcolors').value), szs = splitList($('bksizes').value), out = [];
+  if (!base) return out;
+  if (!cols.length) cols = ['']; if (!szs.length) szs = [''];
+  cols.forEach(function (c) { szs.forEach(function (z) {
+    out.push({ code: [base, c, z].filter(function (x) { return x; }).join('-').replace(/\s+/g, ''), model: $('bkmodel').value, type: $('bktype').value, color: c, size: z, cost: toP($('bkcost').value), price: toP($('bkprice').value), opening: (toInt($('bkopen').value) === null ? '' : toInt($('bkopen').value)), barcode: '' });
+  }); });
+  return out;
+}
+function bulkPreview() {
+  var it = bulkItems(), el = $('bkPrev'); if (!el) return;
+  el.innerHTML = it.length ? 'هيتسجل ' + it.length + ' صنف' + (it.length > 200 ? ' <b class="badtxt">(الحد الأقصى 200)</b>' : '') + ': ' + it.slice(0, 6).map(function (x) { return esc(String(x.code || '').trim()); }).join('، ') + (it.length > 6 ? ' ...' : '') : '';
+}
+function saveBulk() {
+  var it = bulkItems(); if (!it.length) return setMsg('bulkMsg', 'مفيش أصناف للحفظ', 'err');
+  guard('bulkBtn', function (done) {
+    call('addProducts', { items: it }).then(function (r) {
+      done(); bgRefresh();
+      $('main').innerHTML = '<div class="card center"><h2>✔ اتسجل ' + r.count + ' صنف</h2><button class="big" onclick="viewBulk()">دفعة تانية</button><div style="margin-top:10px"><button class="sec" onclick="viewHome()">الرئيسية</button></div></div>';
+    }).catch(function (e) { done(); $('bulkMsg').innerHTML = '<div class="msg err" style="white-space:pre-line">' + esc(e.message) + '</div>'; });
+  });
+}
+
+// ---------- شراء بضاعة ----------
+function viewBuy() {
+  setView('buy'); var L = S.boot.lists; S.buyMode = 'all';
+  $('main').innerHTML = back() + '<div class="card"><h2>شراء بضاعة</h2><label>الصنف</label><input id="bprod" list="plist" placeholder="اكتب الكود أو الاسم" oninput="buyPick()">' +
+    '<datalist id="plist">' + S.boot.products.map(function (p) { return '<option value="' + esc(p.code + ' | ' + pname(p)) + '">'; }).join('') + '</datalist>' +
+    '<div class="grid"><div><label>الكمية</label><input id="bqty" type="text" inputmode="numeric" oninput="buyTotal()"></div><div><label>تكلفة الوحدة</label><input id="bcost" type="text" inputmode="decimal" oninput="buyTotal()"></div></div>' +
+    '<div class="kpi"><span>الإجمالي</span><b id="btotal">0</b></div><label>المورد (اكتب اسم جديد وهيتضاف تلقائي في الموردين)</label><input id="bsup" list="suplist" oninput="supHint()" autocomplete="off"><datalist id="suplist">' + L.suppliers.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><div id="suphint" class="mut"></div>' +
+    '<label>الدفع</label><div class="grid3"><button class="ok" id="bm_all" onclick="buyMode(\'all\')">دفعت الكل</button><button class="sec" id="bm_part" onclick="buyMode(\'part\')">دفعت جزء</button><button class="sec" id="bm_credit" onclick="buyMode(\'credit\')">آجل</button></div>' +
+    '<div id="bpartBox" class="hide"><label>المدفوع الآن</label><input id="bpaid" type="text" inputmode="decimal"></div><div id="bmBox"><label>طريقة الدفع (لو دفعت حاجة)</label><select id="bmeth">' + opt(payList(), false) + '</select></div><label>ملاحظة</label><input id="bnote"><div id="buyMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="buyBtn" onclick="saveBuy()">تسجيل الشراء</button></div>';
+}
+function supHint() {
+  var v = $('bsup').value.replace(/\s+/g, ' ').trim().toLowerCase(), known = S.boot.lists.suppliers.some(function (x) { return x.toLowerCase() === v; });
+  $('suphint').textContent = v && !known ? '➕ مورد جديد: هيتضاف تلقائي في شيت الموردين' : '';
+}
+function buyMode(m) { S.buyMode = m; $('bmBox').classList.toggle('hide', m === 'credit'); ['all', 'part', 'credit'].forEach(function (k) { $('bm_' + k).className = k === m ? 'ok' : 'sec'; }); $('bpartBox').classList.toggle('hide', m !== 'part'); }
+function buyCode() { var v = $('bprod').value; return v.indexOf(' | ') > 0 ? v.split(' | ')[0] : v.trim(); }
+function buyPick() { var p = S.boot.products.filter(function (x) { return x.code === buyCode(); })[0]; if (p && !$('bcost').value && p.cost != null) $('bcost').value = p.cost; buyTotal(); }
+function buyTotal() { $('btotal').textContent = money((toInt($('bqty').value) || 0) * (toP($('bcost').value) || 0)); }
+function saveBuy() {
+  guard('buyBtn', function (done) {
+    var bcode = buyCode(), bqty = toInt($('bqty').value), bcost = toP($('bcost').value);
+    if (!bcode) return done() || setMsg('buyMsg', 'اختار الصنف الأول', 'err');
+    if (bqty === null || bqty < 1) return done() || setMsg('buyMsg', 'الكمية لازم تكون رقم صحيح 1 أو أكتر', 'err');
+    if (bcost === null || bcost < 0) return done() || setMsg('buyMsg', 'تكلفة الوحدة لازم تكون رقم 0 أو أكتر', 'err');
+    call('addPurchase', { code: bcode, qty: bqty, cost: bcost, supplier: $('bsup').value, payMode: S.buyMode, paidNow: (toP($('bpaid').value) === null ? 0 : toP($('bpaid').value)), method: $('bmeth').value, note: $('bnote').value }).then(function (r) {
+      done(); bumpStock(bcode, bqty); if (r.newSupplier) S.boot.lists.suppliers.push(r.newSupplier); bgRefresh();
+      (function (f) { f(); })(function () { $('main').innerHTML = '<div class="card center"><h2>✔ اتسجل الشراء</h2><p>الإجمالي: <b>' + money(r.total) + '</b>' + (r.owedToSupplier > 0 ? '<br>هيتسجل عليك للمورد: <b>' + money(r.owedToSupplier) + '</b>' : '') + (r.newSupplier ? '<br>➕ اتضاف مورد جديد: <b>' + esc(r.newSupplier) + '</b>' : '') + '</p><button class="big" onclick="viewBuy()">شراء تاني</button><div style="margin-top:10px"><button class="sec" onclick="viewHome()">الرئيسية</button></div></div>'; });
+    }).catch(function (e) { done(); setMsg('buyMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- الموردين ----------
+function viewSuppliers() {
+  setView('supp'); $('main').innerHTML = back() + '<div class="card"><h2>الموردين</h2><div id="suppBody">جاري التحميل...</div></div>';
+  call('listSuppliers').then(function (r) {
+    S.supp = r.items;
+    $('suppBody').innerHTML = '<button class="sec" style="margin-bottom:8px" onclick="supForm()">➕ مورد جديد</button><div class="kpi"><span>إجمالي المستحق علينا</span><b>' + money(r.total) + ' ج.م</b></div>' + (r.items.length ? r.items.map(function (s, i) {
+      return '<div class="row"><div><b>' + esc(s.name) + '</b><div class="mut">مشتريات ' + money(s.purchases) + ' • دفعات لاحقة ' + money(s.later) + '</div></div><div class="center"><div class="' + (s.owed > 0 ? 'badtxt' : 'oktxt') + '">' + money(s.owed) + '</div>' + (s.owed > 0 ? '<button class="sm" onclick="supPayForm(' + i + ')">دفعة</button>' : '') + '</div></div>';
+    }).join('') : '<div class="mut">مفيش موردين لسه. اضغط «مورد جديد».</div>') + '<div id="suppMsg"></div>';
+  }).catch(function (e) { $('suppBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function supForm() {
+  openModal('<h2>مورد جديد</h2><label>اسم المورد</label><input id="sname"><label>التليفون (اختياري)</label><input id="sphone" type="tel"><div id="sMsg"></div>' +
+    '<button class="big ok" style="margin-top:10px" id="sBtn" onclick="saveSupplier()">حفظ</button>');
+}
+function saveSupplier() {
+  guard('sBtn', function (done) {
+    call('addSupplier', { name: $('sname').value, phone: $('sphone').value }).then(function (r) { done(); S.boot.lists.suppliers.push(r.name); closeModal(); viewSuppliers(); })
+      .catch(function (e) { done(); setMsg('sMsg', e.message, 'err'); });
+  });
+}
+function supPayForm(i) {
+  var s = S.supp[i];
+  openModal('<h2>دفعة للمورد ' + esc(s.name) + '</h2><div class="mut">المتبقي علينا ' + money(s.owed) + '</div><label>المبلغ</label><input id="spamt" type="text" inputmode="decimal" value="' + fromP(s.owed) + '">' +
+    '<label>طريقة الدفع</label><select id="spm">' + opt(payList()) + '</select><label>ملاحظة</label><input id="spnote"><div id="spMsg"></div><button class="big ok" style="margin-top:10px" id="spBtn" onclick="saveSupPay(' + i + ')">تسجيل</button>');
+}
+function saveSupPay(i) {
+  var s = S.supp[i];
+  guard('spBtn', function (done) {
+    var amt = toP($('spamt').value);
+    if (amt === null || amt <= 0) return done() || setMsg('spMsg', 'اكتب مبلغ صحيح أكبر من صفر', 'err');
+    call('addSupplierPayment', { supplier: s.name, amount: amt, method: $('spm').value, note: $('spnote').value }).then(function () { done(); closeModal(); viewSuppliers(); })
+      .catch(function (e) { done(); setMsg('spMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- المصروفات ----------
+function viewExpense() {
+  setView('exp'); var L = S.boot.lists;
+  $('main').innerHTML = back() + '<div class="card"><h2>مصروف</h2><label>البند</label><select id="ecat">' + opt(L.expenseCats) + '</select><label>المبلغ</label><input id="eamt" type="text" inputmode="decimal">' +
+    '<label>طريقة الدفع</label><select id="emeth">' + opt(payList()) + '</select><label>ملاحظة</label><input id="enote"><div id="expMsg"></div><button class="big ok" style="margin-top:10px" id="expBtn" onclick="saveExpense()">تسجيل</button></div>';
+}
+function saveExpense() {
+  guard('expBtn', function (done) {
+    var eamt = toP($('eamt').value);
+    if (eamt === null || eamt <= 0) return done() || setMsg('expMsg', 'اكتب مبلغ صحيح أكبر من صفر', 'err');
+    call('addExpense', { category: $('ecat').value, amount: eamt, method: $('emeth').value, note: $('enote').value }).then(function () {
+      done(); $('main').innerHTML = '<div class="card center"><h2>✔ اتسجل المصروف</h2><button class="big" onclick="viewExpense()">مصروف تاني</button><div style="margin-top:10px"><button class="sec" onclick="viewHome()">الرئيسية</button></div></div>';
+    }).catch(function (e) { done(); setMsg('expMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- متابعة الأونلاين ----------
+function viewOnline(filter) {
+  setView('onl'); S.onlFilter = filter || 'open';
+  $('main').innerHTML = back() + '<div class="card"><h2>متابعة الأونلاين</h2>' +
+    '<details style="margin-bottom:8px"><summary class="mut">إزاي بتشتغل؟ (اضغط للشرح)</summary><div class="mut" style="line-height:1.9">' +
+    '1) الطلب بيتسجل من «🌐 طلب أونلاين» (الموظف أو المالك). بيتعمل فاتورة وطلب بحالة <b>جديد</b>.<br>' +
+    '2) لما الطلب يتسلم لشركة الشحن اضغط <b>اتشحن</b>.<br>' +
+    '3) لما العميل يستلم اضغط <b>اتسلم</b>. لو الدفع عند الاستلام، الفلوس بتبقى عند شركة الشحن لحد ما تحوّلها لك.<br>' +
+    '4) لما شركة الشحن تحوّل الفلوس علّم على الطلبات (تحصيل) واضغط «تسجيل تحصيل». المبلغ المستلم = المطلوب − أجرة الشحن.<br>' +
+    '5) لو العميل رفض الاستلام اضغط <b>مرتجع</b> وهيسألك تسجل مرتجع وترجّع القطعة للمخزون.<br>' +
+    '• الشريط الأصفر فوق بيوريك كام لسه عند كل شركة شحن. الطلب بيختفي من «المفتوح» بعد التحصيل.<br>' +
+    '• تغيير الحالات والتحصيل للمدير والمالك بس. الموظف بيسجل ويتابع.</div></details><div class="chips"><span class="chip ' + (S.onlFilter === 'open' ? 'on' : '') + '" onclick="viewOnline(\'open\')">المفتوح</span><span class="chip ' + (S.onlFilter === 'all' ? 'on' : '') + '" onclick="viewOnline(\'all\')">الكل</span></div><div id="onlBody">جاري التحميل...</div></div>';
+  call('listOnline', { filter: S.onlFilter }).then(function (r) { S.onl = r; renderOnline(); }).catch(function (e) { $('onlBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function renderOnline() {
+  var r = S.onl, h = '', comps = Object.keys(r.pending);
+  if (comps.length) h += '<div class="msg warn">لسه عند شركات الشحن: ' + comps.map(function (c) { return esc(c) + ' ' + money(r.pending[c]); }).join(' • ') + '</div>';
+  h += r.items.length ? r.items.map(function (o) {
+    var st = o.status === 'اتسلم' ? (o.collected === 'نعم' ? 'اتحصّل' : 'اتسلم - لسه ماتحصلش') : o.status;
+    var acts = '';
+    if (isOM()) {
+      // رقم الطلب بقى معرّف نصّي ثابت — بنمرره كـ dataset مش كرقم
+      if (o.status === 'جديد') acts += '<button class="sec sm" data-row="' + esc(o.row) + '" data-st="اتشحن" onclick="setOnl(this.dataset.row,this.dataset.st)">اتشحن</button>';
+      if (o.status === 'جديد' || o.status === 'اتشحن') acts += '<button class="sec sm" data-row="' + esc(o.row) + '" data-st="اتسلم" onclick="setOnl(this.dataset.row,this.dataset.st)">اتسلم</button><button class="bad sm" data-row="' + esc(o.row) + '" data-st="مرتجع" onclick="setOnl(this.dataset.row,this.dataset.st)">مرتجع</button>';
+      if (o.status === 'اتسلم' && o.collected !== 'نعم') acts += '<label style="display:inline"><input type="checkbox" class="settle" data-row="' + o.row + '" data-def="' + (o.cod - o.fee) + '" style="width:auto"> تحصيل</label>';
+    }
+    return '<div class="row"><div><b>فاتورة ' + esc(o.invoice) + ' • ' + esc(o.name) + '</b><div class="mut">' + esc(o.address) + ' • ' + esc(o.phone) + '</div><div class="mut">' + esc(o.company) + ' • مطلوب ' + money(o.cod) + (o.custShip ? ' (شامل شحن عميل ' + money(o.custShip) + ')' : '') + ' • أجرة الشركة ' + money(o.fee) + (o.status === 'مرتجع' && o.shipOn ? ' • شحن المرتجع على ' + esc(o.shipOn) : '') + '</div><div class="' + (o.status === 'مرتجع' ? 'badtxt' : 'oktxt') + '">' + esc(st) + '</div>' +
+      (o.needReturn ? '<div class="msg err" style="margin:6px 0">⚠ الطلب حالته «مرتجع» بس لسه ما اتسجلش له مرتجع، فالبيع لسه محسوب في التقارير والقطعة لسه مش راجعة للمخزون.</div><button class="bad sm" onclick="viewReturn(' + esc(o.invoice) + ')">↩️ سجّل المرتجع دلوقتي</button>' : '') + acts + '</div></div>';
+  }).join('') : '<div class="mut center">مفيش طلبات</div>';
+  if (isOM()) h += '<button class="big ok" style="margin-top:10px" id="settleBtn" onclick="settleSelected()">تسجيل تحصيل المحدد من شركة الشحن</button>';
+  h += '<div id="onlMsg"></div>'; $('onlBody').innerHTML = h;
+}
+function setOnl(row, st) {
+  if (st === 'مرتجع') return openModal('<h2>مين بيتحمّل شحن المرتجع؟</h2><div class="mut">المحل: لو المنتج فيه عيب. العميل: لو استبدال أو غيّر رأيه.</div><div class="grid" style="margin-top:10px"><button class="bad" data-row="' + esc(row) + '" data-st="مرتجع" data-on="المحل" onclick="doOnl(this.dataset.row,this.dataset.st,this.dataset.on)">المحل (عيب)</button><button class="sec" data-row="' + esc(row) + '" data-st="مرتجع" data-on="العميل" onclick="doOnl(this.dataset.row,this.dataset.st,this.dataset.on)">العميل</button></div><button class="sec" style="margin-top:8px" onclick="closeModal()">رجوع</button>');
+  doOnl(row, st, '');
+}
+function doOnl(row, st, shipOn) {
+  if (S.busy) return; S.busy = true; closeModal();
+  call('setOnlineStatus', { row: row, status: st, shipOn: shipOn }).then(function (r) {
+    S.busy = false;
+    if (st === 'مرتجع') return askConfirm('عايز تسجل مرتجع للفاتورة ' + r.invoice + ' وترجّع القطع للمخزون؟', 'سجّل المرتجع', function () { viewReturn(r.invoice); });
+    viewOnline(S.onlFilter);
+  }).catch(function (e) { S.busy = false; setMsg('onlMsg', e.message, 'err'); });
+}
+function settleSelected() {
+  var items = []; document.querySelectorAll('.settle').forEach(function (c) { if (c.checked) items.push({ row: c.dataset.row }); });
+  if (!items.length) return setMsg('onlMsg', 'علّم على طلب واحد على الأقل', 'err');
+  guard('settleBtn', function (done) {
+    call('settleOnline', { items: items }).then(function (r) { done(); viewOnline(S.onlFilter); setTimeout(function () { setMsg('onlMsg', 'اتسجل تحصيل ' + r.count + ' طلب (المبلغ = المطلوب − أجرة الشحن)', 'ok'); }, 400); })
+      .catch(function (e) { done(); setMsg('onlMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- الجرد والتسوية ----------
+function viewCount() {
+  setView('count'); S.count = {}; var L = S.boot.lists;
+  $('main').innerHTML = back() + '<div class="card"><h2>جرد وتسوية</h2><div class="mut">اكتب العدد الفعلي اللي عدّيته على الرف. الفرق بيتسجل كتسوية بسبب.</div><input id="cq3" placeholder="ابحث عن صنف..." oninput="countSearch()" style="margin-top:8px"><div id="cres"></div></div>' +
+    '<div class="card"><h2>اللي عدّيته</h2><div id="clist"></div><label>سبب الفرق</label><select id="creason">' + opt(L.adjReasons, false) + '</select><div id="countMsg"></div><button class="big ok" style="margin-top:10px" id="countBtn" onclick="saveCount()">حفظ الجرد</button></div>';
+  renderCount();
+}
+function countSearch() { var q = $('cq3').value; $('cres').innerHTML = q.trim() ? resHtml(findProducts(q), 'countAdd') : ''; }
+function countAdd(code) { if (!(code in S.count)) S.count[code] = ''; $('cq3').value = ''; $('cres').innerHTML = ''; renderCount(); }
+function renderCount() {
+  var keys = Object.keys(S.count); $('clist').innerHTML = keys.length ? keys.map(function (c) {
+    var p = S.boot.products.filter(function (x) { return x.code === c; })[0];
+    return '<div class="row"><div>' + esc(pname(p)) + '<div class="mut">المسجل ' + p.avail + '</div></div><div style="width:90px"><input type="text" inputmode="numeric" placeholder="الفعلي" value="' + esc(S.count[c]) + '" data-code="' + esc(c) + '" oninput="S.count[this.dataset.code]=this.value"></div></div>';
+  }).join('') : '<div class="mut">ابحث عن صنف وضيفه للجرد</div>';
+}
+function saveCount() {
+  var items = Object.keys(S.count).filter(function (c) { return String(S.count[c]).trim() !== ''; }).map(function (c) { return { code: c, counted: toInt(S.count[c]) }; }).filter(function (x) { return x.counted !== null && x.counted >= 0; });
+  if (!items.length) return setMsg('countMsg', 'اكتب العدد الفعلي لصنف واحد على الأقل', 'err');
+  guard('countBtn', function (done) {
+    call('submitCount', { items: items, reason: $('creason').value }).then(function (r) {
+      done(); refresh(function () {
+        $('main').innerHTML = '<div class="card center"><h2>✔ اتسجل الجرد</h2><p>' + (r.count ? 'اتسجلت تسوية ل ' + r.count + ' صنف:' : 'مفيش فرق، المخزون مظبوط') + '</p>' +
+          r.changes.map(function (c) { return '<div class="kpi"><span>' + esc(c.name) + '</span><b class="' + (c.diff < 0 ? 'badtxt' : 'oktxt') + '">' + (c.diff > 0 ? '+' : '') + c.diff + '</b></div>'; }).join('') + '<button class="big" style="margin-top:10px" onclick="viewHome()">الرئيسية</button></div>';
+      });
+    }).catch(function (e) { done(); setMsg('countMsg', e.message, 'err'); });
+  });
+}
+
+// ---------- ملخص اليوم / المالك / السجل ----------
+function viewSummary() {
+  setView('sum');
+  var picker = isOwner() ? '<div class="chips"><span class="chip" onclick="loadSummary({preset:\'today\'})">اليوم</span><span class="chip" onclick="loadSummary({preset:\'week\'})">آخر 7 أيام</span>' +
+    '<span class="chip" onclick="loadSummary({preset:\'month\'})">الشهر ده</span><span class="chip" onclick="loadSummary({preset:\'lastmonth\'})">الشهر اللي فات</span><span class="chip" onclick="loadSummary({preset:\'year\'})">السنة</span></div>' +
+    '<div class="grid"><div><label>من</label><input id="pfrom" type="date"></div><div><label>إلى</label><input id="pto" type="date"></div></div>' +
+    '<button class="sec big" style="margin-top:8px" onclick="customPeriod()">عرض الفترة دي</button><div id="periodTxt" class="mut" style="margin:6px 0"></div>' : '';
+  $('main').innerHTML = back() + '<div class="card"><h2>' + (isOwner() ? 'ملخص المحل' : 'ملخص اليوم') + '</h2>' + picker + '<div id="dashBody">جاري التحميل...</div></div>';
+  loadSummary({});
+}
+function customPeriod() {
+  var f = $('pfrom').value, t = $('pto').value;
+  if (!f || !t) { $('dashBody').innerHTML = '<div class="msg err">اختار تاريخ البداية والنهاية</div>'; return; }
+  if (f > t) { $('dashBody').innerHTML = '<div class="msg err">تاريخ البداية بعد تاريخ النهاية — اعكسهم وجرّب تاني.</div>'; return; }
+  loadSummary({ from: f, to: t });
+}
+function loadSummary(args) {
+  $('dashBody').innerHTML = 'جاري التحميل...';
+  call(isOwner() ? 'getDashboard' : 'getSummary', isOwner() ? args : {}).then(function (d) {
+    var k = '';
+    if (isOwner()) {
+      if ($('periodTxt') && d.period) $('periodTxt').textContent = 'الفترة المعروضة: من ' + d.period.from + ' إلى ' + d.period.to + ' (بتتغير في شيت التقارير كمان)';
+      if ($('pfrom') && d.period) { $('pfrom').value = d.period.from; $('pto').value = d.period.to; }
+      // كل KPI جاي {label, value, kind}: kind="money" → مليم بيتعرض بالجنيه، kind="count" → رقم عادي.
+      // البت على kind بس، مش على العنوان. لو النوع ناقص بيتعامل كفلوس (زي العقد الحالي).
+      k = d.kpis.map(function (x) { var v = x.value; if (x.kind !== 'count') v = money(v); return '<div class="kpi"><span>' + esc(x.label) + '</span><b>' + esc(v) + '</b></div>'; }).join('');
+    } else k = '<div class="kpi"><span>مبيعات اليوم</span><b>' + money(d.total) + ' ج.م (' + d.invoices + ' فاتورة)</b></div><div class="kpi"><span>مرتجعات اليوم</span><b>' + d.returnsCount + '</b></div>';
+    var by = (d.byCashier || []).length ? '<h2 style="margin-top:14px">مبيعات اليوم لكل موظف</h2>' + d.byCashier.map(function (c) { return '<div class="kpi"><span>' + esc(c.name) + '</span><b>' + money(c.sales) + ' (' + c.invoices + ' فاتورة)</b></div>'; }).join('') : '';
+    var low = d.low.length ? '<h2 style="margin-top:14px">أصناف تحتاج تتشترى</h2>' + d.low.map(function (x) { return '<div class="row"><span>' + esc(x.name) + '</span><b>' + esc(x.avail) + ' (' + esc(x.status) + ')</b></div>'; }).join('') : '';
+    $('dashBody').innerHTML = k + by + low;
+  }).catch(function (e) { $('dashBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function viewLog() {
+  setView('log'); $('main').innerHTML = back() + '<div class="card"><h2>سجل العمليات (آخر 100)</h2><div id="logBody">جاري التحميل...</div></div>';
+  call('getLog').then(function (r) {
+    $('logBody').innerHTML = r.items.length ? r.items.map(function (x) { return '<div class="row"><div><b>' + esc(x.action) + '</b> • ' + esc(x.user) + '<div class="mut">' + esc(x.time) + '</div><div class="mut">' + esc(x.details) + '</div></div></div>'; }).join('') : '<div class="mut">السجل فاضي</div>';
+  }).catch(function (e) { $('logBody').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+
+// ---------- القوائم والاختيارات (للمالك) ----------
+var LISTS = [
+  { key: 'payMethods', label: 'طرق الدفع', cap: 8, locked: ['آجل', 'دفع عند الاستلام'], hint: 'آجل ودفع عند الاستلام ثابتين لأن النظام بيستخدمهم.' },
+  { key: 'channels', label: 'القنوات', cap: 4, locked: ['محل', 'أونلاين'], hint: '' },
+  { key: 'reasons', label: 'أسباب المرتجع', cap: 7, locked: [], hint: '' },
+  { key: 'expenseCats', label: 'بنود المصروفات', cap: 10, locked: [], hint: '' },
+  { key: 'ship', label: 'شركات الشحن', cap: 5, locked: [], hint: '' },
+  { key: 'productTypes', label: 'أنواع المنتجات', cap: 4, locked: [], hint: '' },
+  { key: 'adjReasons', label: 'أسباب الجرد والتسوية', cap: 7, locked: [], hint: '' }
+];
+function viewLists() {
+  setView('lists'); var h = back() + '<div class="msg ok">أي إضافة أو حذف بيتحفظ فوراً ويظهر في كل الشاشات. الحذف مبيمسحش عمليات قديمة.</div>';
+  LISTS.forEach(function (L) {
+    var items = S.boot.lists[L.key] || [];
+    h += '<div class="card"><h2>' + esc(L.label) + ' <span class="mut">(' + items.length + ' من ' + L.cap + ')</span></h2>' + (L.hint ? '<div class="mut">' + esc(L.hint) + '</div>' : '') + '<div class="chips">' +
+      items.map(function (x, i) { var lock = L.locked.indexOf(x) >= 0; return '<span class="chip">' + esc(x) + (lock ? ' 🔒' : ' <b data-k="' + L.key + '" data-i="' + i + '" style="color:#c5221f;cursor:pointer" onclick="listRemove(this.dataset.k, Number(this.dataset.i))">✕</b>') + '</span>'; }).join('') + '</div>' +
+      (items.length < L.cap ? '<div style="display:flex;gap:8px;margin-top:6px"><input id="li_' + L.key + '" placeholder="إضافة جديد..."><button class="sm" data-k="' + L.key + '" onclick="listAdd(this.dataset.k)">إضافة</button></div>' : '<div class="mut">وصلت للحد الأقصى</div>') + '<div id="lm_' + L.key + '"></div></div>';
+  });
+  $('main').innerHTML = h;
+}
+function listSave(key, items) {
+  return call('setList', { key: key, items: items }).then(function (r) { S.boot.lists[key] = r.items; viewLists(); })
+    .catch(function (e) { setMsg('lm_' + key, e.message, 'err'); });
+}
+function listAdd(key) { var v = $('li_' + key).value.trim(); if (!v) return; listSave(key, (S.boot.lists[key] || []).concat([v])); }
+function listRemove(key, i) { var items = (S.boot.lists[key] || []).slice(); askConfirm('تمسح "' + items[i] + '" من القايمة؟', 'امسح', function () { items.splice(i, 1); listSave(key, items); }); }
+
+// ---------- طباعة الإيصال ----------
+function rcptDate(v) { var t = String(v || ''); var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); return m ? (m[3] + '/' + m[2] + '/' + m[1]) : t; }
+function receiptHtml(d, size) {
+  var st = S.boot.storeInfo || {}, br = S.boot.brand || {};
+  // amount هو المبلغ النهائي للسطر (بالمليم) — بنطبعه زي ما هو بدل ما نعيد حسابه من السعر × الكمية
+  var rows = (d.lines || []).map(function (l) {
+    var amt = (l.amount != null) ? l.amount : (l.qty * l.price - (l.disc || 0));
+    return '<tr><td>' + esc(l.name) + '<br><span class="mut2">' + l.qty + ' × ' + money(l.price) + (l.disc ? ' - خصم ' + money(l.disc) : '') + '</span></td><td class="n">' + money(amt) + '</td></tr>';
+  }).join('');
+  return '<div class="rcpt ' + size + '">' + (br.logo ? '<img src="' + esc(br.logo) + '" alt="">' : '') + '<h3>' + esc(st.name || '') + '</h3>' +
+    '<div class="c">' + esc(st.phone || '') + (st.address ? '<br>' + esc(st.address) : '') + '</div><hr>' +
+    '<div>فاتورة رقم: <b>' + esc(d.invoice) + '</b></div><div>التاريخ: ' + esc(rcptDate(d.date)) + '</div>' + (d.by ? '<div>الكاشير: ' + esc(d.by) + '</div>' : '') + (d.name ? '<div>العميل: ' + esc(d.name) + '</div>' : '') +
+    (d.reprint ? '<div class="c"><b>نسخة معادة</b></div>' : '') + '<hr>' +
+    '<table>' + rows + '</table><hr><div class="t"><span>الإجمالي</span><span>' + money(d.total) + ' ج.م</span></div>' +
+    (d.credit ? '<div class="t"><span>المدفوع</span><span>' + money(d.paid) + '</span></div><div class="t"><span>المتبقي</span><span>' + money(d.remaining) + '</span></div>' : (d.payMethod ? '<div>طريقة الدفع: ' + esc(d.payMethod) + '</div>' : '')) +
+    '<hr><div class="c">شكراً لتعاملكم معنا</div><div class="c mut2">طُبع: ' + esc(d.printedAt || localStamp()) + '</div></div>';
+}
+function printDoc(d) {
+  S.printData = d;
+  openModal('<h2>طباعة الإيصال</h2><div class="grid"><button onclick="doPrint(\'r80\')">🧾 إيصال صغير (80 مم)</button><button class="sec" onclick="doPrint(\'a4\')">📄 ورقة A4</button></div><div class="mut" style="margin-top:8px">من الموبايل ممكن تختار «حفظ كـ PDF» وتبعتها واتساب.</div>');
+}
+function doPrint(size) {
+  closeModal();
+  // مقاس الورقة الصح: 80 مم عرض وطول تلقائي على الرول. 72 مم = العرض المطبوع الفعلي.
+  $('pgstyle').textContent = size === 'a4' ? '@page{size:A4;margin:10mm}' : '@page{size:80mm 297mm;margin:4mm}';
+  $('printArea').innerHTML = receiptHtml(S.printData, size);
+  setTimeout(function () { window.print(); }, 150);
+}
+function printSale() { if (S.lastSale) printDoc({ invoice: S.lastSale.invoice, date: S.lastSale.date, by: S.lastSale.by, name: S.lastSale.name, lines: S.lastSale.lines, total: S.lastSale.total, paid: S.lastSale.paid, remaining: S.lastSale.remaining, credit: S.lastSale.credit, payMethod: S.lastSale.payMethod, printedAt: localStamp() }); }
+function printInv(i) {
+  var v = S.invItems[i]; if (!v) return;
+  printDoc({ invoice: v.invoice, date: v.date, by: v.by, name: v.name, total: v.total, credit: !!v.credit, paid: v.paid, remaining: v.remaining, payMethod: v.payMethod, reprint: true, printedAt: localStamp(),
+    lines: v.items.map(function (x) { return { name: x.name, qty: x.qty, price: x.qty ? Math.round(x.amount / x.qty) : x.amount, disc: 0, amount: x.amount }; }) });
+}
+
+// ---------- هوية المحل ----------
+function viewBrand() {
+  setView('brand'); var b = S.boot.brand || {};
+  $('main').innerHTML = back() + '<div class="card"><h2>🎨 هوية المحل</h2><label>لون التطبيق</label><div style="display:flex;gap:8px"><input id="bcol" type="color" value="' + esc(b.color || '#1f3a5f') + '" style="width:70px;padding:2px" oninput="brandPreview()"><input id="bhex" value="' + esc(b.color || '') + '" placeholder="#1F3A5F (فاضي = اللون الافتراضي)" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){$(\'bcol\').value=this.value;brandPreview();}"></div>' +
+    '<label>لوجو المحل (رابط من Drive أو رابط صورة)</label><input id="blogo" value="' + esc(b.logo || '') + '" placeholder="الصق رابط صورة اللوجو">' +
+    '<div class="mut" style="margin-top:6px;line-height:1.8">ارفع صورة اللوجو (مربعة، 512×512) على Drive، وضغط «مشاركة» واختار «أي شخص معه الرابط»، وانسخ الرابط هنا. اللوجو بيظهر في الشاشة وفي الإيصال وعلى أيقونة الصفحة. أيقونة الموبايل نفسها جودتها بتختلف حسب الجهاز.</div>' +
+    '<div id="brandMsg"></div><button class="big ok" style="margin-top:10px" id="brandBtn" onclick="saveBrand()">حفظ</button></div>';
+}
+function brandPreview() { var v = $('bcol').value; $('bhex').value = v; document.documentElement.style.setProperty('--pri', v); }
+function saveBrand() {
+  var hex = $('bhex').value.trim();
+  guard('brandBtn', function (done) {
+    call('setBrand', { color: hex, logo: $('blogo').value }).then(function (r) {
+      done(); S.boot.brand = r; if (!r.color) document.documentElement.style.removeProperty('--pri'); applyBrand(); setMsg('brandMsg', 'اتحفظت هوية المحل', 'ok');
+    }).catch(function (e) { done(); setMsg('brandMsg', e.message, 'err'); });
+  });
+}
+
+viewLogin(); updOffline();
+</script>
+</body>
+</html>

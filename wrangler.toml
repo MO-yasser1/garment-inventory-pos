@@ -1,0 +1,23 @@
+# سيستم المحل — Cloudflare Worker + D1
+# عدّل الاسم ومعرّف قاعدة البيانات بعد ما تعملها بـ wrangler d1 create
+name = "shop-pos"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shop-pos"
+database_id = "0a2f6a6f-2ab1-4b93-a7c2-8ad9e907df45"
+
+# اختياري: صور المنتجات على R2 بدل قاعدة البيانات
+# [[r2_buckets]]
+# binding = "PHOTOS"
+# bucket_name = "shop-photos"
+
+# الواجهة (Index.html) تتخدم من نفس الـ Worker على نفس اللينك
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[observability]
+enabled = true
